@@ -206,6 +206,7 @@ def convert_filled_script(script_data: dict, style: str, ratio: str,
             "ratio": ratio,
             "resolution": "720p",
             "generate_audio": False,
+            "image_size": "2560x1440",
         }
 
         # 首尾帧接力（从第2段开始）

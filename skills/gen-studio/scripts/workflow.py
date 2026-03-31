@@ -42,7 +42,7 @@ TTS_VOICES = {
 VIDEO_API_BASE = "https://ark.cn-beijing.volces.com/api/v3"
 DEFAULT_MODEL = "doubao-seedance-1-5-pro-251215"
 DEFAULT_IMAGE_MODEL = "doubao-seedream-4-5-251128"
-DEFAULT_IMAGE_SIZE = "1344x768"  # 16:9
+DEFAULT_IMAGE_SIZE = "2560x1440"  # Seedream requires >= 3,686,400 pixels
 
 # ── 状态持久化文件名（异步模式用）──
 _STATE_FILE = "workflow_state.json"
@@ -737,17 +737,10 @@ def add_bgm(video_path, output_path, style="ambient"):
     video_has_audio = has_audio_stream(video_path)
 
     if not video_has_audio:
-        # No audio track: replace with BGM directly (concat demuxer, no amix)
-        tmp_video = Path(video_path).parent / f"_bgm_tmp_{Path(video_path).stem}.mp4"
-        concat_list = Path(video_path).parent / "_concat_list.txt"
-        with open(concat_list, "w") as f:
-            # Write 1-second silence + video (video has no audio)
-            f.write(f"file '{video_path}'\n")
-
+        # No audio track: just attach BGM as the audio track
         cmd = [
             "ffmpeg", "-y",
-            "-f", "concat", "-safe", "0",
-            "-i", str(concat_list),
+            "-i", str(video_path),
             "-i", str(bgm_file),
             "-map", "0:v", "-map", "1:a",
             "-c:v", "copy",
@@ -757,10 +750,6 @@ def add_bgm(video_path, output_path, style="ambient"):
             "-movflags", "+faststart",
             str(output_path),
         ]
-        try:
-            os.remove(str(concat_list))
-        except Exception:
-            pass
     else:
         # Has audio: mix with BGM using amix
         cmd = [
