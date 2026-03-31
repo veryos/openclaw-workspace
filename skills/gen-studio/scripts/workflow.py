@@ -46,7 +46,7 @@ DEFAULT_IMAGE_SIZE = "2560x1440"  # Seedream requires >= 3,686,400 pixels
 
 # H.264 compatible encoding params (飞书/微信 web player 不支持 High profile / yuv444p)
 X264_COMPAT = ["-c:v", "libx264", "-crf", "18", "-preset", "fast",
-               "-profile:v", "baseline", "-level", "3.1",
+               "-profile:v", "high", "-level", "4.1",
                "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 # ── 状态持久化文件名（异步模式用）──
@@ -473,6 +473,19 @@ def _generate_images_parallel(segments, tmpdir, image_size, image_model, workers
 
 # ── 并行生成引擎 ────────────────────────────────────────────────────────────
 
+def _generate_single_segment_with_retry(seg_info, tmpdir, timeout, max_retries=2):
+    """带重试的单段生成。API 超时或网络错误时自动重试。"""
+    for attempt in range(max_retries + 1):
+        result = _generate_single_segment(seg_info, tmpdir, timeout)
+        if result["ok"]:
+            return result
+        if attempt < max_retries:
+            import time as _t
+            eprint(f"   🔄 重试 {attempt + 1}/{max_retries}: {result.get('error', '')[:60]}")
+            _t.sleep(5)
+    return result  # 返回最后一次失败结果
+
+
 def _generate_single_segment(seg_info, tmpdir, timeout):
     """
     生成单个视频段（被线程池调用）。
@@ -640,7 +653,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
         "-filter_complex", filter_complex,
         "-map", "[outv]", "-map", "[outa]",
         "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k",
         "-movflags", "+faststart",
         str(output_path),
@@ -671,7 +684,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
             "-filter_complex", filter_complex,
             "-map", "[outv]",
             "-c:v", "libx264", "-crf", "18",
-            "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
+            "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
             "-an",
             "-movflags", "+faststart",
             str(output_path),
@@ -688,7 +701,7 @@ def compress_video(input_path, output_path, crf=28, scale=None):
     cmd = [
         "ffmpeg", "-y", "-i", str(input_path),
         "-c:v", "libx264", "-crf", str(crf),
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
         "-preset", "medium",
         "-c:a", "aac", "-b:a", "96k",
         "-movflags", "+faststart",
@@ -835,7 +848,7 @@ def add_subtitles(video_path, output_path, subs):
         "-i", str(video_path),
         "-vf", filter_str,
         "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
         "-c:a", "copy",
         "-movflags", "+faststart",
         str(output_path),
@@ -1183,6 +1196,7 @@ def _post_process(clip_paths, output_path, fade, no_compress, compress_cfg,
         return {"ok": False, "error": "所有段落均失败"}
 
     # 拼接
+    eprint(f"📋 _post_process: 收到 {len(successful)} 段 clip,期望 {len(clip_paths)} 段 segments")
     merged_path = Path(successful[0]).parent / "merged.mp4"
     if not merge_videos(successful, merged_path, fade_duration=fade):
         return {"ok": False, "error": "视频拼接失败", "successful": len(successful)}
@@ -1587,7 +1601,7 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 }
 
                 eprint(f"\n🔗 组{group_idx + 1} [链式]: {name}")
-                result = _generate_single_segment(seg_info, tmpdir, timeout)
+                result = _generate_single_segment_with_retry(seg_info, tmpdir, timeout, max_retries=2)
 
                 if result["ok"]:
                     clip_paths[idx] = result["clip_path"]
@@ -1624,7 +1638,7 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 # 使用线程池并行执行
                 with ThreadPoolExecutor(max_workers=min(workers, len(seg_infos))) as executor:
                     future_map = {
-                        executor.submit(_generate_single_segment, si, tmpdir, timeout): si
+                        executor.submit(_generate_single_segment_with_retry, si, tmpdir, timeout, max_retries=2): si
                         for si in seg_infos
                     }
 
