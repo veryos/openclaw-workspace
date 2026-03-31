@@ -253,4 +253,14 @@ meta.ratio → storyboard.global ratio（或 per-segment 覆盖）
 - 主要 gap 是脚本输出的 YAML 不能直接喂给 workflow，需要一个 `script_to_storyboard.py`
 - Atlas Cloud 当前不需要，套餐内额度够用
 
+### Demo 实测已验证 ✅（2026-03-31）
+
+- 2 段全部生成成功：Hook(5s) + Product(5s) → 拼接 → 7.8s 成品
+- 首尾帧接力正常：段1尾帧 → 段2首帧 ✅
+- BGM 混合正常 ✅
+- 发现并修复的 bug：
+  1. `DEFAULT_IMAGE_SIZE: 1344x768` → `2560x1440`（Seedream 要求≥3,686,400像素）
+  2. 无音轨视频 BGM `amix` 报错 → 加了 `has_audio_stream()` 检测，走 stream-copy 路径
+  3. 音频拼接失败时 xfade 无音频模式正常降级 ✅
+
 **下一步行动：写 `script_to_storyboard.py`，然后跑通第一个完整 Demo。**

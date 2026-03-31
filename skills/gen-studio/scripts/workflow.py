@@ -46,7 +46,7 @@ DEFAULT_IMAGE_SIZE = "2560x1440"  # Seedream requires >= 3,686,400 pixels
 
 # H.264 compatible encoding params (飞书/微信 web player 不支持 High profile / yuv444p)
 X264_COMPAT = ["-c:v", "libx264", "-crf", "18", "-preset", "fast",
-               "-profile:v", "high", "-level", "4.1",
+               "-profile:v", "baseline", "-level", "3.1",
                "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 # ── 状态持久化文件名（异步模式用）──
@@ -653,7 +653,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
         "-filter_complex", filter_complex,
         "-map", "[outv]", "-map", "[outa]",
         "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k",
         "-movflags", "+faststart",
         str(output_path),
@@ -684,7 +684,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
             "-filter_complex", filter_complex,
             "-map", "[outv]",
             "-c:v", "libx264", "-crf", "18",
-            "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+            "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
             "-an",
             "-movflags", "+faststart",
             str(output_path),
@@ -701,7 +701,7 @@ def compress_video(input_path, output_path, crf=28, scale=None):
     cmd = [
         "ffmpeg", "-y", "-i", str(input_path),
         "-c:v", "libx264", "-crf", str(crf),
-        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
         "-preset", "medium",
         "-c:a", "aac", "-b:a", "96k",
         "-movflags", "+faststart",
@@ -847,7 +847,7 @@ def add_subtitles(video_path, output_path, subs):
         "-i", str(video_path),
         "-vf", filter_str,
         "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
+        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
         "-c:a", "copy",
         "-movflags", "+faststart",
         str(output_path),
