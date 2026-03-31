@@ -751,8 +751,8 @@ def add_bgm(video_path, output_path, style="ambient"):
         return False
 
     video_dur = get_video_duration(video_path)
-    trim_end = max(video_dur - 2, 1)
-    fade_out_start = max(trim_end - 1, 0)
+    trim_end = video_dur
+    fade_out_start = max(video_dur - 2, 0)
 
     # Check if source video has audio stream
     video_has_audio = has_audio_stream(video_path)
@@ -762,12 +762,11 @@ def add_bgm(video_path, output_path, style="ambient"):
         cmd = [
             "ffmpeg", "-y",
             "-i", str(video_path),
-            "-i", str(bgm_file),
+            "-stream_loop", "-1", "-i", str(bgm_file),
             "-map", "0:v", "-map", "1:a",
             "-c:v", "copy",
             "-t", str(video_dur),
             "-af", f"atrim=0:{trim_end:.2f},afade=t=in:d=1,afade=t=out:st={fade_out_start:.2f},volume=0.12",
-            "-shortest",
             "-movflags", "+faststart",
             str(output_path),
         ]
