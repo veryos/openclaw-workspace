@@ -1,0 +1,640 @@
+{
+  "scan_time": "2026-03-18T10:22:36.224674+00:00",
+  "top_trending": [
+    {
+      "symbol": "BTC",
+      "mentions": 11,
+      "sources": [
+        "Reddit Crypto",
+        "CoinGecko Trending",
+        "Google News Crypto"
+      ],
+      "signals": [
+        "\ud83d\ude80 bullish (+0.8%)"
+      ]
+    },
+    {
+      "symbol": "LULU",
+      "mentions": 4,
+      "sources": [
+        "Google News",
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": [
+        "\ud83d\udcf0 Lululemon Gives Weak Sales Outlook, Addi..."
+      ]
+    },
+    {
+      "symbol": "MU",
+      "mentions": 4,
+      "sources": [
+        "Yahoo Gainers",
+        "Reddit WSB",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": [
+        "\ud83e\udd8d WSB: $MU 20k -&gt; 75k (so far) in 4 tra..."
+      ]
+    },
+    {
+      "symbol": "PI",
+      "mentions": 3,
+      "sources": [
+        "CoinGecko Trending",
+        "CoinGecko Movers"
+      ],
+      "signals": [
+        "\ud83d\udcc9 bearish (-3.5%)",
+        "\ud83d\udcc9 dumping (-3.6%)"
+      ]
+    },
+    {
+      "symbol": "KAS",
+      "mentions": 3,
+      "sources": [
+        "CoinGecko Trending",
+        "CoinGecko Movers"
+      ],
+      "signals": [
+        "\ud83d\ude80 bullish (+9.9%)",
+        "\ud83d\ude80 pumping (+9.9%)"
+      ]
+    },
+    {
+      "symbol": "ETH",
+      "mentions": 3,
+      "sources": [
+        "CoinGecko Trending",
+        "Google News Crypto"
+      ],
+      "signals": [
+        "\ud83d\ude80 bullish (+0.9%)"
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "mentions": 3,
+      "sources": [
+        "Google News",
+        "Reddit WSB"
+      ],
+      "signals": [
+        "\ud83d\udcf0 Nvidia Isn\u2019t Moving. These Stocks Are th...",
+        "\ud83d\udcf0 Nvidia gets Beijing's nod for H200 chip ...",
+        "\ud83e\udd8d WSB: Nvidia GTC: CEO Jensen Huang sees $..."
+      ]
+    },
+    {
+      "symbol": "SWMR",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "RKLB",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "TTD",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "TSAT",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "ESLT",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "LMND",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "BTDR",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "SEI",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "TME",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "ASO",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "SMTC",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "CRDO",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    },
+    {
+      "symbol": "FRPT",
+      "mentions": 3,
+      "sources": [
+        "Yahoo Gainers",
+        "Yahoo Most Active",
+        "Yahoo Losers"
+      ],
+      "signals": []
+    }
+  ],
+  "crypto_highlights": [
+    {
+      "symbol": "HYPE",
+      "name": "Hyperliquid",
+      "rank": 14,
+      "price_change_24h": 1.69,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "TAO",
+      "name": "Bittensor",
+      "rank": 39,
+      "price_change_24h": -0.0,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "PI",
+      "name": "Pi Network",
+      "rank": 50,
+      "price_change_24h": -3.54,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "ASTER",
+      "name": "Aster",
+      "rank": 47,
+      "price_change_24h": -0.0,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "PIPPIN",
+      "name": "pippin",
+      "rank": 245,
+      "price_change_24h": -32.72,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "rank": 1,
+      "price_change_24h": 0.78,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "KAS",
+      "name": "Kaspa",
+      "rank": 67,
+      "price_change_24h": 9.92,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "VVV",
+      "name": "Venice Token",
+      "rank": 157,
+      "price_change_24h": -0.27,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "rank": 2,
+      "price_change_24h": 0.93,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "AERO",
+      "name": "Aerodrome Finance",
+      "rank": 132,
+      "price_change_24h": -0.55,
+      "source": "coingecko_trending"
+    },
+    {
+      "symbol": "SIREN",
+      "name": "Siren",
+      "price": 0.865774,
+      "change_24h": 16.69,
+      "volume": 29997320,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "HASH",
+      "name": "Provenance Blockchain",
+      "price": 0.01238195,
+      "change_24h": -11.15,
+      "volume": 5546.25,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "M",
+      "name": "MemeCore",
+      "price": 1.9,
+      "change_24h": 10.41,
+      "volume": 13330231,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "MORPHO",
+      "name": "Morpho",
+      "price": 1.84,
+      "change_24h": 6.01,
+      "volume": 18186867,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "NIGHT",
+      "name": "Midnight",
+      "price": 0.04946425,
+      "change_24h": -5.5,
+      "volume": 142206226,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "FET",
+      "name": "Artificial Superintelligence Alliance",
+      "price": 0.227013,
+      "change_24h": -5.02,
+      "volume": 137558417,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "STABLE",
+      "name": "\u200b\u200bStable",
+      "price": 0.02705438,
+      "change_24h": -4.62,
+      "volume": 14158354,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "ZEC",
+      "name": "Zcash",
+      "price": 283.01,
+      "change_24h": 4.37,
+      "volume": 554704946,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "CC",
+      "name": "Canton",
+      "price": 0.148753,
+      "change_24h": -4.2,
+      "volume": 9624433,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "SKY",
+      "name": "Sky",
+      "price": 0.073487,
+      "change_24h": -4.05,
+      "volume": 15588365,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "QNT",
+      "name": "Quant",
+      "price": 71.81,
+      "change_24h": 4.04,
+      "volume": 13909613,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "JST",
+      "name": "JUST",
+      "price": 0.057545,
+      "change_24h": 3.74,
+      "volume": 26763374,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "ATOM",
+      "name": "Cosmos Hub",
+      "price": 2.02,
+      "change_24h": 3.68,
+      "volume": 33629609,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "JUP",
+      "name": "Jupiter",
+      "price": 0.171389,
+      "change_24h": 3.58,
+      "volume": 29036315,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "RENDER",
+      "name": "Render",
+      "price": 1.81,
+      "change_24h": -3.54,
+      "volume": 72053009,
+      "source": "coingecko_movers"
+    },
+    {
+      "symbol": "BONK",
+      "name": "Bonk",
+      "price": 6.73e-06,
+      "change_24h": 3.45,
+      "volume": 117049526,
+      "source": "coingecko_movers"
+    }
+  ],
+  "stock_highlights": [
+    {
+      "symbol": "SWMR",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "MU",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "RKLB",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "TTD",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "LULU",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "TSAT",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "ESLT",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "LMND",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "BTDR",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "SEI",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "TME",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "ASO",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "SMTC",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "CRDO",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    },
+    {
+      "symbol": "FRPT",
+      "category": "gainers",
+      "source": "yahoo_gainers"
+    }
+  ],
+  "social_buzz": [
+    {
+      "platform": "reddit_wsb",
+      "title": "Preview of JPOW Showing Up to Tomorrow's FED Meeting",
+      "score": 4475,
+      "tickers": [
+        "FED",
+        "JPOW"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Preview of JPOW Showing Up to Tomorrow's FED Meeting",
+      "score": 4475,
+      "tickers": [
+        "FED",
+        "JPOW"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Tired of not making money so gambling it all - 270k on $HIMS",
+      "score": 3249,
+      "tickers": [
+        "HIMS"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "$MU 20k -&gt; 75k (so far) in 4 trading days",
+      "score": 19,
+      "tickers": [
+        "MU"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Last Gamble Before Cashing Out\u2026 SPX Paid Me 19k",
+      "score": 307,
+      "tickers": [
+        "SPX"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Mastercard $MA is acquiring stablecoin infrastructure startup BVNK for up to $1.8 billion, including",
+      "score": 119,
+      "tickers": [
+        "MA",
+        "BVNK"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Mastercard $MA is acquiring stablecoin infrastructure startup BVNK for up to $1.8 billion, including",
+      "score": 119,
+      "tickers": [
+        "MA",
+        "BVNK"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Advice on my SPX credit spread strategy",
+      "score": 19,
+      "tickers": [
+        "SPX"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "$30k YOLO on $DG puts. If this war isn\u2019t over soon, things are going to look real ugly",
+      "score": 8,
+      "tickers": [
+        "DG"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Nvidia GTC: CEO Jensen Huang sees $1 trillion in orders for Blackwell and Vera Rubin through '27",
+      "score": 470,
+      "tickers": [
+        "NVDA"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "Swung a Decent-Sized Hammer on $SOC \u2013 Drill Baby Drill \ud83d\udee2\ufe0f\ud83d\ude80",
+      "score": 26,
+      "tickers": [
+        "SOC"
+      ]
+    },
+    {
+      "platform": "reddit_wsb",
+      "title": "$736k SPY 0DTE, it's been a good day",
+      "score": 1791,
+      "tickers": [
+        "SPY"
+      ]
+    }
+  ],
+  "breaking_news": [
+    {
+      "title": "Arizona AG files criminal charges against Kalshi over 'illegal gambling' - NPR",
+      "tickers": [
+        "NPR",
+        "AG"
+      ]
+    },
+    {
+      "title": "Lululemon Gives Weak Sales Outlook, Adding to Company\u2019s Troubles (LULU) - Bloomberg.com",
+      "tickers": [
+        "LULU"
+      ]
+    },
+    {
+      "title": "Trump\u2019s tariffs were supposed to help manufacturers. But instead, they\u2019re hurting - AP News",
+      "tickers": [
+        "AP"
+      ]
+    },
+    {
+      "title": "Stock futures rise as traders look ahead to Federal Reserve interest rate decision: Live updates - CNBC",
+      "tickers": [
+        "CNBC"
+      ]
+    },
+    {
+      "title": "Nvidia Isn\u2019t Moving. These Stocks Are the Real Winners and Losers of GTC. - Barron's",
+      "tickers": [
+        "NVDA",
+        "GTC"
+      ]
+    },
+    {
+      "title": "USPS cutting delivery days \u2018on the table,\u2019 as agency runs out of cash, postmaster general tells lawmakers - Federal News Network",
+      "tickers": [
+        "USPS"
+      ]
+    }
+  ]
+}

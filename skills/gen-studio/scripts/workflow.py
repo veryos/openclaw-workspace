@@ -45,9 +45,22 @@ DEFAULT_IMAGE_MODEL = "doubao-seedream-4-5-251128"
 DEFAULT_IMAGE_SIZE = "2560x1440"  # Seedream requires >= 3,686,400 pixels
 
 # H.264 compatible encoding params (飞书/微信 web player 不支持 High profile / yuv444p)
-X264_COMPAT = ["-c:v", "libx264", "-crf", "18", "-preset", "fast",
-               "-profile:v", "baseline", "-level", "3.1",
-               "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+X264_COMPAT = [
+    "-c:v",
+    "libx264",
+    "-crf",
+    "18",
+    "-preset",
+    "fast",
+    "-profile:v",
+    "baseline",
+    "-level",
+    "3.1",
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart",
+]
 
 # ── 状态持久化文件名（异步模式用）──
 _STATE_FILE = "workflow_state.json"
@@ -69,7 +82,9 @@ if _FONT_PATH is None:
     try:
         _r = subprocess.run(
             ["fc-list", ":lang=zh", "-f", "%{file}\n"],
-            capture_output=True, text=True, timeout=5,
+            capture_output=True,
+            text=True,
+            timeout=5,
         )
         for line in _r.stdout.strip().splitlines():
             if line and os.path.isfile(line):
@@ -81,10 +96,34 @@ if _FONT_PATH is None:
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
+
 def eprint(*args, **kwargs):
     """带时间戳的 stderr 输出"""
     ts = time.strftime("%H:%M:%S")
     print(f"[{ts}]", *args, file=sys.stderr, **kwargs)
+
+
+class StepTimer:
+    """统一耗时统计 + 错误处理的上下文管理器。"""
+
+    def __init__(self, step_name):
+        self.step_name = step_name
+        self.elapsed = 0.0
+        self.error = None
+
+    def __enter__(self):
+        self._start = time.time()
+        eprint(f"⏱️  开始: {self.step_name}")
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.elapsed = time.time() - self._start
+        if exc_type is not None:
+            self.error = str(exc_val)
+            eprint(f"❌ {self.step_name} 失败 ({self.elapsed:.1f}s): {self.error}")
+            return True
+        eprint(f"✅ {self.step_name} 完成 ({self.elapsed:.1f}s)")
+        return True
 
 
 def _headers():
@@ -136,6 +175,32 @@ def _get_public_ip():
     return None
 
 
+QUALITY_PRESETS = {
+    "high": {"crf": 18, "preset": "slow"},
+    "medium": {"crf": 23, "preset": "medium"},
+    "low": {"crf": 28, "preset": "fast"},
+}
+
+
+def _resolve_crf(quality, compress_cfg):
+    """
+    从 quality preset 或 compress_cfg 解析最终 CRF 值。
+    quality preset 优先于 compress_cfg.crf。
+    """
+    if quality and quality in QUALITY_PRESETS:
+        return QUALITY_PRESETS[quality]["crf"]
+    if compress_cfg and isinstance(compress_cfg, dict):
+        return compress_cfg.get("crf", 28)
+    return 28
+
+
+def _resolve_preset(quality):
+    """从 quality preset 获取 ffmpeg preset。"""
+    if quality and quality in QUALITY_PRESETS:
+        return QUALITY_PRESETS[quality].get("preset", "medium")
+    return "medium"
+
+
 # ── Temp HTTP Server ────────────────────────────────────────────────────────
 
 _temp_server = None
@@ -184,16 +249,25 @@ def _file_url(local_path):
 
 # ── Frame Extraction ────────────────────────────────────────────────────────
 
+
 def extract_last_frame(video_path, output_path):
     """Extract the last ~0.5s frame from a video."""
     result = subprocess.run(
         [
-            "ffmpeg", "-y", "-sseof", "-0.5",
-            "-i", str(video_path),
-            "-frames:v", "1", "-q:v", "2",
+            "ffmpeg",
+            "-y",
+            "-sseof",
+            "-0.5",
+            "-i",
+            str(video_path),
+            "-frames:v",
+            "1",
+            "-q:v",
+            "2",
             str(output_path),
         ],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     if result.returncode != 0:
         eprint(f"⚠️  提取尾帧失败: {result.stderr[-200:]}")
@@ -205,12 +279,17 @@ def get_video_duration(video_path):
     """Get video duration in seconds via ffprobe."""
     result = subprocess.run(
         [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
             str(video_path),
         ],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     try:
         return float(result.stdout.strip())
@@ -221,10 +300,20 @@ def get_video_duration(video_path):
 
 # ── Seedance API ────────────────────────────────────────────────────────────
 
-def create_video_task(prompt, model=DEFAULT_MODEL, duration=5, ratio="16:9",
-                      resolution="720p", first_frame=None, last_frame=None,
-                      ref_images=None, generate_audio=True, no_watermark=False,
-                      seed=None):
+
+def create_video_task(
+    prompt,
+    model=DEFAULT_MODEL,
+    duration=5,
+    ratio="16:9",
+    resolution="720p",
+    first_frame=None,
+    last_frame=None,
+    ref_images=None,
+    generate_audio=True,
+    no_watermark=False,
+    seed=None,
+):
     headers = _headers()
     if not headers:
         return {"ok": False, "error": "需要 MODEL_VIDEO_API_KEY 或 ARK_API_KEY"}
@@ -233,23 +322,29 @@ def create_video_task(prompt, model=DEFAULT_MODEL, duration=5, ratio="16:9",
     content = [{"type": "text", "text": prompt}]
 
     if first_frame:
-        content.append({
-            "type": "image_url",
-            "image_url": {"url": first_frame},
-            "role": "first_frame",
-        })
+        content.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": first_frame},
+                "role": "first_frame",
+            }
+        )
     if last_frame:
-        content.append({
-            "type": "image_url",
-            "image_url": {"url": last_frame},
-            "role": "last_frame",
-        })
+        content.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": last_frame},
+                "role": "last_frame",
+            }
+        )
     if ref_images:
         for img in ref_images:
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": img},
-            })
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": img},
+                }
+            )
 
     data = {
         "model": model,
@@ -278,7 +373,8 @@ def query_task(task_id):
     try:
         resp = requests.get(
             f"{VIDEO_API_BASE}/contents/generations/tasks/{task_id}",
-            headers=headers, timeout=30,
+            headers=headers,
+            timeout=30,
         )
         return resp.json()
     except Exception as e:
@@ -296,7 +392,9 @@ def wait_task(task_id, timeout=1200, label=""):
         if status == "succeeded":
             return result
         elif status == "failed":
-            eprint(f"  ❌ [{label}] 失败: {json.dumps(result, ensure_ascii=False)[:300]}")
+            eprint(
+                f"  ❌ [{label}] 失败: {json.dumps(result, ensure_ascii=False)[:300]}"
+            )
             return result
         time.sleep(5)
     eprint(f"  ⏰ [{label}] 轮询超时 ({timeout}s)")
@@ -319,6 +417,7 @@ def extract_video_url(result):
     # Fallback: search for .mp4 URL in response
     text = json.dumps(result)
     import re
+
     match = re.search(r'https?://[^\s"\'\\]+\.(?:mp4|mov)', text)
     if match:
         return match.group(0)
@@ -337,8 +436,10 @@ def download_video(url, output_path):
 
 # ── 分镜图生成 (Seedream) ───────────────────────────────────────────────────
 
-def generate_storyboard_image(prompt, width=1344, height=768, output_path=None,
-                               model=None, label=""):
+
+def generate_storyboard_image(
+    prompt, width=1344, height=768, output_path=None, model=None, label=""
+):
     """
     调用 Seedream API 生成分镜图，返回云端 URL + 本地路径。
 
@@ -356,11 +457,17 @@ def generate_storyboard_image(prompt, width=1344, height=768, output_path=None,
     try:
         from volcenginesdkarkruntime import Ark
     except ImportError:
-        return {"ok": False, "error": "缺少 volcenginesdkarkruntime，请运行: pip install volcenginesdkarkruntime"}
+        return {
+            "ok": False,
+            "error": "缺少 volcenginesdkarkruntime，请运行: pip install volcenginesdkarkruntime",
+        }
 
     api_key = os.getenv("MODEL_IMAGE_API_KEY") or os.getenv("ARK_API_KEY")
     if not api_key:
-        return {"ok": False, "error": "需要 MODEL_IMAGE_API_KEY 或 ARK_API_KEY 环境变量"}
+        return {
+            "ok": False,
+            "error": "需要 MODEL_IMAGE_API_KEY 或 ARK_API_KEY 环境变量",
+        }
 
     model = model or os.getenv("MODEL_IMAGE_NAME", DEFAULT_IMAGE_MODEL)
     client = Ark(api_key=api_key)
@@ -383,7 +490,9 @@ def generate_storyboard_image(prompt, width=1344, height=768, output_path=None,
         return {"ok": False, "error": "未返回图像数据"}
 
     image_info = response.data[0]
-    image_url = getattr(image_info, 'url', None) or getattr(image_info, 'b64_json', None)
+    image_url = getattr(image_info, "url", None) or getattr(
+        image_info, "b64_json", None
+    )
 
     if not image_url:
         return {"ok": False, "error": "图像 URL 为空"}
@@ -405,7 +514,8 @@ def generate_storyboard_image(prompt, width=1344, height=768, output_path=None,
                 eprint(f"🖼️  [{label}] ⚠️ 下载到本地失败: {e}（云端 URL 仍可用）")
         else:
             import base64
-            with open(filepath, 'wb') as f:
+
+            with open(filepath, "wb") as f:
                 f.write(base64.b64decode(image_url))
             local_path = str(filepath)
             image_url = f"file://{local_path}"
@@ -414,7 +524,9 @@ def generate_storyboard_image(prompt, width=1344, height=768, output_path=None,
     return {"ok": True, "url": image_url, "local_path": local_path}
 
 
-def _generate_images_parallel(segments, tmpdir, image_size, image_model, workers, total):
+def _generate_images_parallel(
+    segments, tmpdir, image_size, image_model, workers, total
+):
     """
     并行生成所有需要 first_frame 的分镜图。
 
@@ -452,10 +564,7 @@ def _generate_images_parallel(segments, tmpdir, image_size, image_model, workers
 
     # 并行执行
     with ThreadPoolExecutor(max_workers=min(workers, len(segments))) as executor:
-        future_map = {
-            executor.submit(_gen_one, seg): seg["name"]
-            for seg in segments
-        }
+        future_map = {executor.submit(_gen_one, seg): seg["name"] for seg in segments}
         for future in as_completed(future_map):
             name, result = future.result()
             results[name] = result
@@ -473,6 +582,7 @@ def _generate_images_parallel(segments, tmpdir, image_size, image_model, workers
 
 # ── 并行生成引擎 ────────────────────────────────────────────────────────────
 
+
 def _generate_single_segment_with_retry(seg_info, tmpdir, timeout, max_retries=2):
     """带重试的单段生成。API 超时或网络错误时自动重试。"""
     for attempt in range(max_retries + 1):
@@ -481,7 +591,10 @@ def _generate_single_segment_with_retry(seg_info, tmpdir, timeout, max_retries=2
             return result
         if attempt < max_retries:
             import time as _t
-            eprint(f"   🔄 重试 {attempt + 1}/{max_retries}: {result.get('error', '')[:60]}")
+
+            eprint(
+                f"   🔄 重试 {attempt + 1}/{max_retries}: {result.get('error', '')[:60]}"
+            )
             _t.sleep(5)
     return result  # 返回最后一次失败结果
 
@@ -509,16 +622,27 @@ def _generate_single_segment(seg_info, tmpdir, timeout):
 
     # 创建 API 任务
     result = create_video_task(
-        prompt=prompt, model=model, duration=duration, ratio=ratio,
-        resolution=resolution, first_frame=first_frame,
-        last_frame=last_frame, ref_images=ref_images or None,
-        generate_audio=generate_audio, seed=seed,
+        prompt=prompt,
+        model=model,
+        duration=duration,
+        ratio=ratio,
+        resolution=resolution,
+        first_frame=first_frame,
+        last_frame=last_frame,
+        ref_images=ref_images or None,
+        generate_audio=generate_audio,
+        seed=seed,
     )
 
     if "id" not in result:
         err_msg = result.get("error", json.dumps(result, ensure_ascii=False)[:300])
         eprint(f"📹 [{label}] ❌ 任务创建失败: {err_msg}")
-        return {"name": name, "idx": idx, "ok": False, "error": f"任务创建失败: {err_msg}"}
+        return {
+            "name": name,
+            "idx": idx,
+            "ok": False,
+            "error": f"任务创建失败: {err_msg}",
+        }
 
     task_id = result["id"]
     eprint(f"📹 [{label}] 📋 任务 ID: {task_id}")
@@ -531,25 +655,47 @@ def _generate_single_segment(seg_info, tmpdir, timeout):
         if not isinstance(err_msg, str):
             err_msg = json.dumps(err_msg, ensure_ascii=False)[:300]
         eprint(f"📹 [{label}] ❌ 生成失败: {err_msg}")
-        return {"name": name, "idx": idx, "ok": False, "task_id": task_id, "error": err_msg}
+        return {
+            "name": name,
+            "idx": idx,
+            "ok": False,
+            "task_id": task_id,
+            "error": err_msg,
+        }
 
     # 下载视频
     video_url = extract_video_url(final)
     if not video_url:
         eprint(f"📹 [{label}] ❌ 未找到视频 URL")
-        return {"name": name, "idx": idx, "ok": False, "task_id": task_id, "error": "未找到视频 URL"}
+        return {
+            "name": name,
+            "idx": idx,
+            "ok": False,
+            "task_id": task_id,
+            "error": "未找到视频 URL",
+        }
 
     clip_path = tmpdir / f"{name}.mp4"
     eprint(f"📹 [{label}] ⬇️  下载视频...")
     if not download_video(video_url, clip_path):
-        return {"name": name, "idx": idx, "ok": False, "task_id": task_id, "error": "下载失败"}
+        return {
+            "name": name,
+            "idx": idx,
+            "ok": False,
+            "task_id": task_id,
+            "error": "下载失败",
+        }
 
     clip_duration = get_video_duration(clip_path)
     eprint(f"📹 [{label}] ✅ 完成! 时长: {clip_duration:.1f}s → {clip_path.name}")
 
     return {
-        "name": name, "idx": idx, "ok": True, "task_id": task_id,
-        "duration": round(clip_duration, 1), "clip_path": str(clip_path),
+        "name": name,
+        "idx": idx,
+        "ok": True,
+        "task_id": task_id,
+        "duration": round(clip_duration, 1),
+        "clip_path": str(clip_path),
     }
 
 
@@ -581,6 +727,7 @@ def _build_generation_groups(segments):
 
 # ── 状态持久化（异步模式用）────────────────────────────────────────────────
 
+
 def save_workflow_state(tmpdir, state):
     """将工作流状态保存到 tmpdir，用于 --resume 恢复。"""
     state_path = Path(tmpdir) / _STATE_FILE
@@ -597,7 +744,64 @@ def load_workflow_state(tmpdir):
         return json.load(f)
 
 
+# ── Audio Normalization ─────────────────────────────────────────────────────
+
+
+def _normalize_clip_audio(clip_path, output_path):
+    """
+    统一重采样音频为 48000Hz stereo AAC，解决 Seedance 片段音频流格式不一致问题。
+    视频流直接 copy 不重新编码。
+    """
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(clip_path),
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-movflags",
+        "+faststart",
+        str(output_path),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        eprint(f"⚠️  音频标准化失败: {result.stderr[-200:]}")
+        return False
+    return True
+
+
+def _normalize_clips_audio(clip_paths, tmpdir):
+    """
+    批量标准化所有片段音频，返回标准化后的路径列表。
+    无音频的片段直接保留原路径。
+    """
+    normalized = []
+    changed = False
+    for p in clip_paths:
+        if not has_audio_stream(p):
+            normalized.append(p)
+            continue
+        norm_path = Path(p).parent / f"{Path(p).stem}_norm{Path(p).suffix}"
+        if _normalize_clip_audio(p, norm_path):
+            normalized.append(norm_path)
+            changed = True
+        else:
+            normalized.append(p)
+    if changed:
+        eprint("🎵 音频标准化完成: 所有片段 → 48kHz stereo AAC")
+    return normalized
+
+
 # ── Merge Videos ────────────────────────────────────────────────────────────
+
 
 def merge_videos(clip_paths, output_path, fade_duration=0.5):
     """Merge video clips using ffmpeg xfade transition."""
@@ -619,7 +823,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
     audio_parts = []
 
     for i in range(n - 1):
-        offset = sum(durations[:i + 1]) - fade_duration
+        offset = sum(durations[: i + 1]) - fade_duration
         if i == 0:
             prev_v = "0:v"
             prev_a = "0:a"
@@ -648,14 +852,31 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
     filter_complex = ";".join(filter_parts + audio_parts)
 
     cmd = [
-        "ffmpeg", "-y",
+        "ffmpeg",
+        "-y",
         *inputs,
-        "-filter_complex", filter_complex,
-        "-map", "[outv]", "-map", "[outa]",
-        "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "128k",
-        "-movflags", "+faststart",
+        "-filter_complex",
+        filter_complex,
+        "-map",
+        "[outv]",
+        "-map",
+        "[outa]",
+        "-c:v",
+        "libx264",
+        "-crf",
+        "18",
+        "-profile:v",
+        "baseline",
+        "-level",
+        "3.1",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-movflags",
+        "+faststart",
         str(output_path),
     ]
 
@@ -668,7 +889,7 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
         # Rebuild without audio
         filter_parts = []
         for i in range(n - 1):
-            offset = sum(durations[:i + 1]) - fade_duration
+            offset = sum(durations[: i + 1]) - fade_duration
             prev_v = "0:v" if i == 0 else f"v{i}"
             next_v = f"{i + 1}:v"
             out_v = "outv" if i == n - 2 else f"v{i + 1}"
@@ -679,14 +900,26 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
 
         filter_complex = ";".join(filter_parts)
         cmd_audio = [
-            "ffmpeg", "-y",
+            "ffmpeg",
+            "-y",
             *inputs,
-            "-filter_complex", filter_complex,
-            "-map", "[outv]",
-            "-c:v", "libx264", "-crf", "18",
-            "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "[outv]",
+            "-c:v",
+            "libx264",
+            "-crf",
+            "18",
+            "-profile:v",
+            "baseline",
+            "-level",
+            "3.1",
+            "-pix_fmt",
+            "yuv420p",
             "-an",
-            "-movflags", "+faststart",
+            "-movflags",
+            "+faststart",
             str(output_path),
         ]
         result = subprocess.run(cmd_audio, capture_output=True, text=True)
@@ -699,15 +932,36 @@ def merge_videos(clip_paths, output_path, fade_duration=0.5):
 def compress_video(input_path, output_path, crf=28, scale=None):
     """Compress video with optional scaling."""
     cmd = [
-        "ffmpeg", "-y", "-i", str(input_path),
-        "-c:v", "libx264", "-crf", str(crf),
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
-        "-preset", "medium",
-        "-c:a", "aac", "-b:a", "96k",
-        "-movflags", "+faststart",
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(input_path),
+        "-c:v",
+        "libx264",
+        "-crf",
+        str(crf),
+        "-profile:v",
+        "baseline",
+        "-level",
+        "3.1",
+        "-pix_fmt",
+        "yuv420p",
+        "-preset",
+        "medium",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k",
+        "-movflags",
+        "+faststart",
     ]
     if scale:
-        cmd.extend(["-vf", f"scale={scale}:force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2"])
+        cmd.extend(
+            [
+                "-vf",
+                f"scale={scale}:force_original_aspect_ratio=decrease,pad=ceil(iw/2)*2:ceil(ih/2)*2",
+            ]
+        )
     cmd.append(str(output_path))
 
     eprint(f"📦 压缩视频 (crf={crf}" + (f", scale={scale})" if scale else ")") + "...")
@@ -726,9 +980,15 @@ BGM_STYLES = ("none", "ambient", "energetic", "cinematic", "chill", "piano")
 def has_audio_stream(video_path):
     """Check if video has an audio stream."""
     cmd = [
-        "ffprobe", "-v", "quiet",
-        "-show_streams", "-select_streams", "a",
-        "-of", "json", str(video_path),
+        "ffprobe",
+        "-v",
+        "quiet",
+        "-show_streams",
+        "-select_streams",
+        "a",
+        "-of",
+        "json",
+        str(video_path),
     ]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
@@ -736,6 +996,52 @@ def has_audio_stream(video_path):
         return len(data.get("streams", [])) > 0
     except Exception:
         return True  # assume has audio on error
+
+
+def _get_mean_volume(video_path):
+    """
+    用 ffmpeg volumedetect 检测视频音频的平均音量(dB)。
+    返回 float (dB) 或 None（无音频或检测失败）。
+    """
+    if not has_audio_stream(video_path):
+        return None
+    cmd = [
+        "ffmpeg",
+        "-i",
+        str(video_path),
+        "-af",
+        "volumedetect",
+        "-f",
+        "null",
+        "-",
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        for line in result.stderr.splitlines():
+            if "mean_volume" in line:
+                parts = line.split("mean_volume:")
+                if len(parts) == 2:
+                    return float(parts[1].strip().split()[0])
+    except Exception:
+        pass
+    return None
+
+
+def _calc_bgm_volume(source_path, target_bgm_db=-30.0, default_volume=0.12):
+    """
+    根据源视频音量动态计算 BGM 音量系数。
+    目标：BGM 比 source 低约 18dB。
+    volume = 10^((target_bgm_db - source_mean_db) / 20)
+    """
+    mean_db = _get_mean_volume(source_path)
+    if mean_db is None:
+        return default_volume
+    delta = target_bgm_db - mean_db
+    volume = max(0.02, min(0.5, 10 ** (delta / 20.0)))
+    eprint(
+        f"🎵 源音量: {mean_db:.1f}dB, BGM 目标: {target_bgm_db:.1f}dB → volume={volume:.3f}"
+    )
+    return volume
 
 
 def add_bgm(video_path, output_path, style="ambient"):
@@ -757,37 +1063,68 @@ def add_bgm(video_path, output_path, style="ambient"):
     # Check if source video has audio stream
     video_has_audio = has_audio_stream(video_path)
 
+    # 动态计算 BGM 音量
+    if video_has_audio:
+        bgm_volume = _calc_bgm_volume(video_path)
+    else:
+        bgm_volume = 0.15
+
     if not video_has_audio:
         # No audio track: just attach BGM as the audio track
         cmd = [
-            "ffmpeg", "-y",
-            "-i", str(video_path),
-            "-stream_loop", "-1", "-i", str(bgm_file),
-            "-map", "0:v", "-map", "1:a",
-            "-c:v", "copy",
-            "-t", str(video_dur),
-            "-af", f"atrim=0:{trim_end:.2f},afade=t=in:d=1,afade=t=out:st={fade_out_start:.2f},volume=0.12",
-            "-movflags", "+faststart",
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(video_path),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(bgm_file),
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-c:v",
+            "copy",
+            "-t",
+            str(video_dur),
+            "-af",
+            f"atrim=0:{trim_end:.2f},afade=t=in:d=1,afade=t=out:st={fade_out_start:.2f},volume={bgm_volume:.4f}",
+            "-movflags",
+            "+faststart",
             str(output_path),
         ]
     else:
         # Has audio: mix with BGM using amix
         cmd = [
-            "ffmpeg", "-y",
-            "-i", str(video_path),
-            "-stream_loop", "-1",
-            "-i", str(bgm_file),
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(video_path),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(bgm_file),
             "-filter_complex",
             (
                 f"[1:a]atrim=0:{trim_end:.2f},"
                 f"afade=t=in:d=1,afade=t=out:st={fade_out_start:.2f},"
-                f"volume=0.12[bgm];"
+                f"volume={bgm_volume:.4f}[bgm];"
                 f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]"
             ),
-            "-map", "0:v", "-map", "[aout]",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+            "-map",
+            "0:v",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
             "-shortest",
-            "-movflags", "+faststart",
+            "-movflags",
+            "+faststart",
             str(output_path),
         ]
 
@@ -802,40 +1139,64 @@ def add_bgm(video_path, output_path, style="ambient"):
 
 # ── Subtitle Overlay ────────────────────────────────────────────────────────
 
-def add_subtitles(video_path, output_path, subs):
+
+_DEFAULT_SUBTITLE_STYLE = {
+    "fontsize": 36,
+    "fontcolor": "white",
+    "borderw": 2,
+    "bordercolor": "black",
+    "y_position": "h*0.8-text_h",
+    "x_position": "(w-text_w)/2",
+}
+
+
+def add_subtitles(video_path, output_path, subs, style=None):
     """Burn subtitles into video using drawtext filter."""
     if not subs or len(subs) == 0:
         shutil.copy2(str(video_path), str(output_path))
         return True
 
-    if _FONT_PATH:
+    s = {**_DEFAULT_SUBTITLE_STYLE}
+    if style and isinstance(style, dict):
+        s.update(style)
+
+    font_path = s.get("font", _FONT_PATH)
+    if font_path and os.path.isfile(font_path):
+        fontfile = font_path.replace("'", "'\\''")
+        font_opt = f"fontfile='{fontfile}'"
+    elif _FONT_PATH:
         fontfile = _FONT_PATH.replace("'", "'\\''")
         font_opt = f"fontfile='{fontfile}'"
     else:
         eprint("⚠️  未找到中文字体，使用默认字体（中文可能显示异常）")
         font_opt = ""
 
-    # Build drawtext filter chain
-    # Style: white text, black border, centered horizontally, lower third
     drawtext_parts = []
     for sub in subs:
         start = sub.get("start", 0)
         end = sub.get("end", start + 3)
         text = sub.get("text", "").replace("'", "\u2019").replace(":", "\\:")
-        text = text.replace("%", "%%")  # escape printf-style chars
+        text = text.replace("%", "%%")
+
+        style_str = (
+            f":fontsize={s['fontsize']}"
+            f":fontcolor={s['fontcolor']}"
+            f":borderw={s['borderw']}"
+            f":bordercolor={s['bordercolor']}"
+            f":x={s['x_position']}"
+            f":y={s['y_position']}"
+        )
 
         if font_opt:
             dt = (
                 f"drawtext={font_opt}:text='{text}'"
-                f":fontsize=36:fontcolor=white:borderw=2:bordercolor=black"
-                f":x=(w-text_w)/2:y=h*0.8-text_h"
+                f"{style_str}"
                 f":enable='between(t\\,{start:.2f}\\,{end:.2f})'"
             )
         else:
             dt = (
                 f"drawtext=text='{text}'"
-                f":fontsize=36:fontcolor=white:borderw=2:bordercolor=black"
-                f":x=(w-text_w)/2:y=h*0.8-text_h"
+                f"{style_str}"
                 f":enable='between(t\\,{start:.2f}\\,{end:.2f})'"
             )
         drawtext_parts.append(dt)
@@ -843,13 +1204,26 @@ def add_subtitles(video_path, output_path, subs):
     filter_str = ",".join(drawtext_parts)
 
     cmd = [
-        "ffmpeg", "-y",
-        "-i", str(video_path),
-        "-vf", filter_str,
-        "-c:v", "libx264", "-crf", "18",
-        "-profile:v", "baseline", "-level", "3.1", "-pix_fmt", "yuv420p",
-        "-c:a", "copy",
-        "-movflags", "+faststart",
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(video_path),
+        "-vf",
+        filter_str,
+        "-c:v",
+        "libx264",
+        "-crf",
+        "18",
+        "-profile:v",
+        "baseline",
+        "-level",
+        "3.1",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "copy",
+        "-movflags",
+        "+faststart",
         str(output_path),
     ]
 
@@ -862,6 +1236,7 @@ def add_subtitles(video_path, output_path, subs):
 
 
 # ── Narration (TTS) ─────────────────────────────────────────────────────────
+
 
 def add_narration(video_path, output_path, narration_cfg):
     """
@@ -899,13 +1274,19 @@ def add_narration(video_path, output_path, narration_cfg):
             if voice_key.startswith("zh-CN-") or voice_key.startswith("zh-TW-"):
                 voice_id = voice_key
             else:
-                voice_id = TTS_VOICES.get(voice_key, f"zh-CN-{voice_key.capitalize()}Neural")
+                voice_id = TTS_VOICES.get(
+                    voice_key, f"zh-CN-{voice_key.capitalize()}Neural"
+                )
             out_mp3 = tmpdir / f"narr_{i}.mp3"
 
             cmd = [
-                "edge-tts", "--text", text,
-                "--voice", voice_id,
-                "--write-media", str(out_mp3),
+                "edge-tts",
+                "--text",
+                text,
+                "--voice",
+                voice_id,
+                "--write-media",
+                str(out_mp3),
             ]
             eprint(f"🎙️  生成旁白 [{i}]: {text[:30]}... ({voice_key})")
             r = subprocess.run(cmd, capture_output=True, text=True)
@@ -932,9 +1313,7 @@ def add_narration(video_path, output_path, narration_cfg):
         filter_parts = []
         # 每个旁白: delay
         for i, (clip_path, delay_ms) in enumerate(narr_clips):
-            filter_parts.append(
-                f"[{i+1}:a]adelay={delay_ms}|{delay_ms}[narr_{i}]"
-            )
+            filter_parts.append(f"[{i + 1}:a]adelay={delay_ms}|{delay_ms}[narr_{i}]")
 
         # 合并所有旁白
         narr_labels = "".join(f"[narr_{i}]" for i in range(n))
@@ -952,13 +1331,24 @@ def add_narration(video_path, output_path, narration_cfg):
 
         filter_str = ";".join(filter_parts)
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg",
+            "-y",
             *inputs,
-            "-filter_complex", filter_str,
-            "-map", "0:v", "-map", "[aout]",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+            "-filter_complex",
+            filter_str,
+            "-map",
+            "0:v",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
             "-shortest",
-            "-movflags", "+faststart",
+            "-movflags",
+            "+faststart",
             str(output_path),
         ]
 
@@ -974,6 +1364,7 @@ def add_narration(video_path, output_path, narration_cfg):
 
 
 # ── Sound Effects ───────────────────────────────────────────────────────────
+
 
 def add_sfx(video_path, output_path, sfx_cfg):
     """
@@ -1017,7 +1408,7 @@ def add_sfx(video_path, output_path, sfx_cfg):
             delay_ms = int(start * 1000)
             vol_str = f",volume={volume}" if volume != 1.0 else ""
             filter_parts.append(
-                f"[{i+1}:a]adelay={delay_ms}|{delay_ms}{vol_str}[sfx_{i}]"
+                f"[{i + 1}:a]adelay={delay_ms}|{delay_ms}{vol_str}[sfx_{i}]"
             )
             valid_clips += 1
 
@@ -1028,7 +1419,9 @@ def add_sfx(video_path, output_path, sfx_cfg):
         # 混合所有音效
         sfx_labels = "".join(f"[sfx_{i}]" for i in range(valid_clips))
         if valid_clips == 1:
-            filter_parts.append(f"[sfx_0][0:a]amix=inputs=2:duration=first:dropout_transition=1[aout]")
+            filter_parts.append(
+                f"[sfx_0][0:a]amix=inputs=2:duration=first:dropout_transition=1[aout]"
+            )
         else:
             filter_parts.append(
                 f"{sfx_labels}amix=inputs={valid_clips}:duration=longest:dropout_transition=1[all_sfx]"
@@ -1039,13 +1432,24 @@ def add_sfx(video_path, output_path, sfx_cfg):
 
         filter_str = ";".join(filter_parts)
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg",
+            "-y",
             *inputs,
-            "-filter_complex", filter_str,
-            "-map", "0:v", "-map", "[aout]",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+            "-filter_complex",
+            filter_str,
+            "-map",
+            "0:v",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
             "-shortest",
-            "-movflags", "+faststart",
+            "-movflags",
+            "+faststart",
             str(output_path),
         ]
 
@@ -1061,6 +1465,7 @@ def add_sfx(video_path, output_path, sfx_cfg):
 
 
 # ── LOGO Overlay ────────────────────────────────────────────────────────────
+
 
 def add_logo_overlay(video_path, output_path, logo_cfg):
     """
@@ -1099,6 +1504,7 @@ def add_logo_overlay(video_path, output_path, logo_cfg):
 
 
 # ── 后处理管线（拼接 → 压缩 → BGM → 字幕 → 旁白 → 音效 → LOGO）──────────────
+
 
 def _auto_generate_subtitles(video_path, model_size="base", language="zh"):
     """
@@ -1183,9 +1589,22 @@ def _merge_subtitles(auto_subs, manual_subs):
     return merged
 
 
-def _post_process(clip_paths, output_path, fade, no_compress, compress_cfg,
-                  bgm, subtitles, narration=None, sfx=None, logo=None,
-                  auto_subtitle_model=None, auto_subtitle_lang="zh"):
+def _post_process(
+    clip_paths,
+    output_path,
+    fade,
+    no_compress,
+    compress_cfg,
+    bgm,
+    subtitles,
+    narration=None,
+    sfx=None,
+    logo=None,
+    auto_subtitle_model=None,
+    auto_subtitle_lang="zh",
+    quality=None,
+    subtitle_style=None,
+):
     """
     对已完成的 clip 执行后处理：合并、压缩、BGM、旁白、自动字幕、字幕、音效、LOGO。
     返回最终结果 dict。
@@ -1194,83 +1613,96 @@ def _post_process(clip_paths, output_path, fade, no_compress, compress_cfg,
     if not successful:
         return {"ok": False, "error": "所有段落均失败"}
 
+    # 音频标准化：统一重采样为 48kHz stereo AAC，提高 acrossfade 成功率
+    eprint(
+        f"📋 _post_process: 收到 {len(successful)} 段 clip,期望 {len(clip_paths)} 段 segments"
+    )
+    normalized = _normalize_clips_audio(successful, Path(successful[0]).parent)
+
     # 拼接
-    eprint(f"📋 _post_process: 收到 {len(successful)} 段 clip,期望 {len(clip_paths)} 段 segments")
-    merged_path = Path(successful[0]).parent / "merged.mp4"
-    if not merge_videos(successful, merged_path, fade_duration=fade):
-        return {"ok": False, "error": "视频拼接失败", "successful": len(successful)}
+    with StepTimer("视频拼接") as st:
+        merged_path = Path(successful[0]).parent / "merged.mp4"
+        if not merge_videos(normalized, merged_path, fade_duration=fade):
+            return {"ok": False, "error": "视频拼接失败", "successful": len(successful)}
 
     # 压缩
     current_path = merged_path.parent / "post_merge.mp4"
     if not no_compress and compress_cfg:
-        crf = compress_cfg.get("crf", 28)
+        crf = _resolve_crf(quality, compress_cfg)
         scale = compress_cfg.get("scale")
         compressed_path = merged_path.parent / "compressed.mp4"
-        if compress_video(merged_path, compressed_path, crf=crf, scale=scale):
-            current_path = compressed_path
-        else:
-            eprint("⚠️  压缩失败，使用未压缩版本")
-            current_path = merged_path
+        with StepTimer(f"压缩 (crf={crf})") as st:
+            if compress_video(merged_path, compressed_path, crf=crf, scale=scale):
+                current_path = compressed_path
+            else:
+                eprint("⚠️  压缩失败，使用未压缩版本")
+                current_path = merged_path
     else:
         current_path = merged_path
 
     # BGM
     if bgm != "none":
         bgm_path = current_path.parent / "with_bgm.mp4"
-        if add_bgm(current_path, bgm_path, style=bgm):
-            current_path = bgm_path
-            eprint("✅ BGM 已添加")
+        with StepTimer(f"BGM 混合 ({bgm})") as st:
+            if add_bgm(current_path, bgm_path, style=bgm):
+                current_path = bgm_path
 
     # 字幕
     if subtitles and len(subtitles) > 0:
         subs_path = current_path.parent / "with_subs.mp4"
-        if add_subtitles(current_path, subs_path, subtitles):
-            current_path = subs_path
-            eprint("✅ 字幕已叠加")
+        with StepTimer(f"字幕叠加 ({len(subtitles)} 条)") as st:
+            if add_subtitles(current_path, subs_path, subtitles, style=subtitle_style):
+                current_path = subs_path
 
     # 旁白（TTS，自动压低 BGM）
     if narration:
         narr_path = current_path.parent / "with_narration.mp4"
-        if add_narration(current_path, narr_path, narration):
-            current_path = narr_path
-            eprint("✅ 旁白已混合")
+        with StepTimer("旁白混合") as st:
+            if add_narration(current_path, narr_path, narration):
+                current_path = narr_path
 
     # 自动字幕（Whisper 语音识别）
     if auto_subtitle_model:
-        eprint(f"🎙️  自动生成字幕中 (model={auto_subtitle_model}, lang={auto_subtitle_lang})...")
-        auto_subs = _auto_generate_subtitles(current_path, auto_subtitle_model, auto_subtitle_lang)
-        if auto_subs:
-            # 合并自动字幕和手动字幕（手动优先）
-            effective_final_subs = _merge_subtitles(auto_subs, subtitles) if subtitles else auto_subs
-            subs_path = current_path.parent / "with_auto_subs.mp4"
-            if add_subtitles(current_path, subs_path, effective_final_subs):
-                current_path = subs_path
-                eprint(f"✅ 自动字幕已叠加 ({len(effective_final_subs)} 条，其中自动 {len(auto_subs)} 条)")
-                # 已经叠加了合并后的字幕，跳过后续手动字幕步骤
-                subtitles = None
-        else:
-            eprint("⚠️  自动字幕生成失败，继续使用手动字幕")
+        with StepTimer(f"自动字幕 (model={auto_subtitle_model})") as st:
+            auto_subs = _auto_generate_subtitles(
+                current_path, auto_subtitle_model, auto_subtitle_lang
+            )
+            if auto_subs:
+                effective_final_subs = (
+                    _merge_subtitles(auto_subs, subtitles) if subtitles else auto_subs
+                )
+                subs_path = current_path.parent / "with_auto_subs.mp4"
+                if add_subtitles(
+                    current_path, subs_path, effective_final_subs, style=subtitle_style
+                ):
+                    current_path = subs_path
+                    eprint(
+                        f"✅ 自动字幕已叠加 ({len(effective_final_subs)} 条，其中自动 {len(auto_subs)} 条)"
+                    )
+                    subtitles = None
+            else:
+                eprint("⚠️  自动字幕生成失败，继续使用手动字幕")
 
     # 字幕（手动）
     if subtitles and len(subtitles) > 0:
         subs_path = current_path.parent / "with_subs.mp4"
-        if add_subtitles(current_path, subs_path, subtitles):
-            current_path = subs_path
-            eprint("✅ 字幕已叠加")
+        with StepTimer("字幕叠加") as st:
+            if add_subtitles(current_path, subs_path, subtitles, style=subtitle_style):
+                current_path = subs_path
 
     # 音效
     if sfx:
         sfx_path = current_path.parent / "with_sfx.mp4"
-        if add_sfx(current_path, sfx_path, sfx):
-            current_path = sfx_path
-            eprint("✅ 音效已混合")
+        with StepTimer("音效混合") as st:
+            if add_sfx(current_path, sfx_path, sfx):
+                current_path = sfx_path
 
     # LOGO 叠加
     if logo:
         logo_path = current_path.parent / "with_logo.mp4"
-        if add_logo_overlay(current_path, logo_path, logo):
-            current_path = logo_path
-            eprint("✅ LOGO 已叠加")
+        with StepTimer("LOGO 叠加") as st:
+            if add_logo_overlay(current_path, logo_path, logo):
+                current_path = logo_path
 
     # 输出最终文件
     shutil.move(str(current_path), str(output_path))
@@ -1291,11 +1723,26 @@ def _post_process(clip_paths, output_path, fade, no_compress, compress_cfg,
         "size_mb": round(final_size / 1024 / 1024, 1),
     }
 
-def run_workflow(storyboard_path, no_compress=False, timeout=1200,
-                 bgm="none", subtitles=None, resume_tmpdir=None,
-                 workers=4, narration=None, sfx=None, logo=None,
-                 auto_subtitle_model=None, auto_subtitle_lang="zh",
-                 img2vid=False, image_size=None):
+
+def run_workflow(
+    storyboard_path,
+    no_compress=False,
+    timeout=1200,
+    bgm="none",
+    subtitles=None,
+    resume_tmpdir=None,
+    workers=4,
+    narration=None,
+    sfx=None,
+    logo=None,
+    auto_subtitle_model=None,
+    auto_subtitle_lang="zh",
+    img2vid=False,
+    image_size=None,
+    quality=None,
+    subtitle_style=None,
+    progress_callback=None,
+):
     """
     主工作流引擎 v2：支持并行生成 + 断点续跑 + 图生视频。
 
@@ -1314,7 +1761,18 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
         auto_subtitle_lang: 自动字幕语言代码
         img2vid: 启用 image→video 模式（默认所有段都先生成图）
         image_size: 分镜图尺寸 "WIDTHxHEIGHT"（默认 1344x768）
+        quality: 压缩质量 preset (high/medium/low)
+        subtitle_style: 字幕样式 dict
+        progress_callback: 可选回调函数 callback(step, progress_pct, message)
     """
+
+    def _progress(step, pct, msg=""):
+        if progress_callback:
+            try:
+                progress_callback(step, pct, msg)
+            except Exception:
+                pass
+
     # 加载分镜
     sb_path = Path(storyboard_path)
     if not sb_path.exists():
@@ -1362,7 +1820,12 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 seg["prompt"] = prompt.rstrip() + suffix if prompt else suffix
 
             # 2) 自动填充 ref_images（仅当 segment 尚未手动指定 ref_images 时）
-            if not seg.get("ref_images") and seg_roles and isinstance(seg_roles, list) and chars_with_refs:
+            if (
+                not seg.get("ref_images")
+                and seg_roles
+                and isinstance(seg_roles, list)
+                and chars_with_refs
+            ):
                 ref_imgs = []
                 for role in seg_roles:
                     info = chars_with_refs.get(role, {})
@@ -1376,7 +1839,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 if ref_imgs:
                     seg["ref_images"] = ref_imgs
 
-        eprint(f"🎭 角色系统: {len(parsed_chars)} 个角色, {len(chars_with_refs)} 个有参考图")
+        eprint(
+            f"🎭 角色系统: {len(parsed_chars)} 个角色, {len(chars_with_refs)} 个有参考图"
+        )
 
     # ── 解析 storyboard 级字段（CLI 优先） ──
     sb_narration = narration if narration is not None else sb.get("narration")
@@ -1387,6 +1852,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
     else:
         effective_bgm = bgm
     effective_subs = subtitles if subtitles is not None else sb.get("subtitles")
+    effective_subtitle_style = (
+        subtitle_style if subtitle_style is not None else sb.get("subtitle_style")
+    )
 
     # 解析输出路径
     if not Path(output_name).is_absolute():
@@ -1403,17 +1871,24 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
         tmpdir = Path(tempfile.mkdtemp(prefix=f"genstudio_{title}_"))
 
     eprint(f"🎬 开始工作流 v2: {title}")
+    _progress("init", 0, f"开始工作流: {title}")
     eprint(f"   段数: {len(segments)}, 淡入淡出: {fade}s, 并行线程: {workers}")
     eprint(f"   BGM: {effective_bgm}")
     if effective_subs:
         eprint(f"   字幕: {len(effective_subs)} 条")
     if sb_narration:
-        narr_segs = sb_narration if isinstance(sb_narration, list) else sb_narration.get("segments", [])
+        narr_segs = (
+            sb_narration
+            if isinstance(sb_narration, list)
+            else sb_narration.get("segments", [])
+        )
         eprint(f"   旁白: {len(narr_segs)} 段")
     if sb_sfx:
         eprint(f"   音效: {len(sb_sfx)} 个")
     if sb_logo:
-        eprint(f"   LOGO: {sb_logo.get('path', sb_logo) if isinstance(sb_logo, dict) else sb_logo}")
+        eprint(
+            f"   LOGO: {sb_logo.get('path', sb_logo) if isinstance(sb_logo, dict) else sb_logo}"
+        )
     eprint(f"   输出: {output_path}")
     eprint(f"   临时目录: {tmpdir}")
     eprint(f"{'=' * 50}")
@@ -1452,14 +1927,22 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
             if cached_img.exists() and cached_img.stat().st_size > 0:
                 # 断点续跑：复用已有分镜图（但云端 URL 已丢失，需要重新生成）
                 # 为安全起见，重新生成（或用 _file_url 暴露本地文件）
-                img2vid_segments.append({
-                    "idx": idx + 1, "name": name, **seg,
-                    "_cached_image": str(cached_img),
-                })
+                img2vid_segments.append(
+                    {
+                        "idx": idx + 1,
+                        "name": name,
+                        **seg,
+                        "_cached_image": str(cached_img),
+                    }
+                )
             else:
-                img2vid_segments.append({
-                    "idx": idx + 1, "name": name, **seg,
-                })
+                img2vid_segments.append(
+                    {
+                        "idx": idx + 1,
+                        "name": name,
+                        **seg,
+                    }
+                )
 
     if img2vid_segments:
         eprint(f"\n🖼️  图生视频模式: {len(img2vid_segments)} 段需要先生成分镜图")
@@ -1477,8 +1960,14 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 url_cache_path = Path(cached).with_suffix(".url")
                 if url_cache_path.exists():
                     cloud_url = url_cache_path.read_text().strip()
-                    eprint(f"🖼️  [{seg['idx']}/{len(segments)}] 分镜图已缓存: {seg['name']}")
-                    cached_results[seg["name"]] = {"ok": True, "url": cloud_url, "local_path": cached}
+                    eprint(
+                        f"🖼️  [{seg['idx']}/{len(segments)}] 分镜图已缓存: {seg['name']}"
+                    )
+                    cached_results[seg["name"]] = {
+                        "ok": True,
+                        "url": cloud_url,
+                        "local_path": cached,
+                    }
                 else:
                     # 没有云端 URL 缓存，需要重新生成
                     to_generate.append(seg)
@@ -1487,7 +1976,11 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
 
         if to_generate:
             img_results = _generate_images_parallel(
-                to_generate, tmpdir, effective_image_size, image_model, workers,
+                to_generate,
+                tmpdir,
+                effective_image_size,
+                image_model,
+                workers,
                 total=len(segments),
             )
             cached_results.update(img_results)
@@ -1511,13 +2004,16 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
     groups = _build_generation_groups(segments)
     eprint(f"📊 并行分组: {len(groups)} 组")
     for gi, group in enumerate(groups):
-        names = [segments[i].get("name", f"seg{i+1}") for i in group]
-        is_chain = len(group) == 1 and segments[group[0]].get("chain_from_previous", False)
+        names = [segments[i].get("name", f"seg{i + 1}") for i in group]
+        is_chain = len(group) == 1 and segments[group[0]].get(
+            "chain_from_previous", False
+        )
         mode = "链式（串行）" if is_chain else f"并行 x{len(group)}"
-        eprint(f"   组{gi+1} [{mode}]: {', '.join(names)}")
+        eprint(f"   组{gi + 1} [{mode}]: {', '.join(names)}")
     eprint(f"{'─' * 50}")
 
     # ── 逐组执行 ──
+    _progress("generate", 0.1, f"开始生成 {len(segments)} 段视频")
     # clip_paths 按段序保存，None 表示未完成
     clip_paths = [None] * len(segments)
     segment_results = []
@@ -1529,10 +2025,15 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
             clip = existing_clips[name]
             dur = get_video_duration(clip)
             clip_paths[idx] = clip
-            segment_results.append({
-                "name": name, "ok": True, "cached": True,
-                "duration": round(dur, 1), "local_path": str(clip),
-            })
+            segment_results.append(
+                {
+                    "name": name,
+                    "ok": True,
+                    "cached": True,
+                    "duration": round(dur, 1),
+                    "local_path": str(clip),
+                }
+            )
 
     try:
         prev_video_path = None
@@ -1560,7 +2061,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 continue
 
             # 检查是否是链式段
-            is_chain = len(group) == 1 and segments[group[0]].get("chain_from_previous", False)
+            is_chain = len(group) == 1 and segments[group[0]].get(
+                "chain_from_previous", False
+            )
 
             if is_chain:
                 # ── 链式段：需要前一段的尾帧 ──
@@ -1574,21 +2077,29 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 if not first_frame and name in img2vid_map:
                     first_frame = img2vid_map[name]
                     eprint(f"\n🖼️→📹 [{name}] 使用分镜图作为首帧")
-                if seg.get("chain_from_previous", False) and prev_video_path and not first_frame:
+                if (
+                    seg.get("chain_from_previous", False)
+                    and prev_video_path
+                    and not first_frame
+                ):
                     frame_path = tmpdir / f"{name}_first_frame.jpg"
                     eprint(f"\n🔗 [{name}] 从上一段提取尾帧...")
                     if extract_last_frame(prev_video_path, frame_path):
                         first_frame = _file_url(frame_path)
                         eprint(f"   ✅ 首帧 URL: {first_frame}")
                     else:
-                        segment_results.append({"name": name, "ok": False, "error": "提取尾帧失败"})
+                        segment_results.append(
+                            {"name": name, "ok": False, "error": "提取尾帧失败"}
+                        )
                         clip_paths[idx] = None
                         continue
 
                 seg_info = {
-                    "idx": idx + 1, "name": name,
+                    "idx": idx + 1,
+                    "name": name,
                     "prompt": seg.get("prompt", ""),
-                    "model": seg.get("model") or os.getenv("MODEL_VIDEO_NAME", DEFAULT_MODEL),
+                    "model": seg.get("model")
+                    or os.getenv("MODEL_VIDEO_NAME", DEFAULT_MODEL),
                     "duration": seg.get("duration", 5),
                     "ratio": seg.get("ratio", "16:9"),
                     "resolution": seg.get("resolution", "720p"),
@@ -1600,7 +2111,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                 }
 
                 eprint(f"\n🔗 组{group_idx + 1} [链式]: {name}")
-                result = _generate_single_segment_with_retry(seg_info, tmpdir, timeout, max_retries=2)
+                result = _generate_single_segment_with_retry(
+                    seg_info, tmpdir, timeout, max_retries=2
+                )
 
                 if result["ok"]:
                     clip_paths[idx] = result["clip_path"]
@@ -1610,7 +2123,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
 
             else:
                 # ── 并行组：同时提交所有段 ──
-                eprint(f"\n🚀 组{group_idx + 1} [并行 x{len(to_generate)}]: 开始提交...")
+                eprint(
+                    f"\n🚀 组{group_idx + 1} [并行 x{len(to_generate)}]: 开始提交..."
+                )
 
                 seg_infos = []
                 for idx in to_generate:
@@ -1620,24 +2135,36 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                     seg_first_frame = seg.get("first_frame")
                     if not seg_first_frame and name in img2vid_map:
                         seg_first_frame = img2vid_map[name]
-                    seg_infos.append({
-                        "idx": idx + 1, "name": name,
-                        "prompt": seg.get("prompt", ""),
-                        "model": seg.get("model") or os.getenv("MODEL_VIDEO_NAME", DEFAULT_MODEL),
-                        "duration": seg.get("duration", 5),
-                        "ratio": seg.get("ratio", "16:9"),
-                        "resolution": seg.get("resolution", "720p"),
-                        "generate_audio": seg.get("generate_audio", False),
-                        "first_frame": seg_first_frame,
-                        "last_frame": seg.get("last_frame"),
-                        "seed": seg.get("seed"),
-                        "ref_images": seg.get("ref_images", []),
-                    })
+                    seg_infos.append(
+                        {
+                            "idx": idx + 1,
+                            "name": name,
+                            "prompt": seg.get("prompt", ""),
+                            "model": seg.get("model")
+                            or os.getenv("MODEL_VIDEO_NAME", DEFAULT_MODEL),
+                            "duration": seg.get("duration", 5),
+                            "ratio": seg.get("ratio", "16:9"),
+                            "resolution": seg.get("resolution", "720p"),
+                            "generate_audio": seg.get("generate_audio", False),
+                            "first_frame": seg_first_frame,
+                            "last_frame": seg.get("last_frame"),
+                            "seed": seg.get("seed"),
+                            "ref_images": seg.get("ref_images", []),
+                        }
+                    )
 
                 # 使用线程池并行执行
-                with ThreadPoolExecutor(max_workers=min(workers, len(seg_infos))) as executor:
+                with ThreadPoolExecutor(
+                    max_workers=min(workers, len(seg_infos))
+                ) as executor:
                     future_map = {
-                        executor.submit(_generate_single_segment_with_retry, si, tmpdir, timeout, max_retries=2): si
+                        executor.submit(
+                            _generate_single_segment_with_retry,
+                            si,
+                            tmpdir,
+                            timeout,
+                            max_retries=2,
+                        ): si
                         for si in seg_infos
                     }
 
@@ -1646,7 +2173,10 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
                         # 根据 name 找到原始 idx
                         orig_idx = None
                         for idx_in_group, idx_orig in enumerate(to_generate):
-                            if segments[idx_orig].get("name", f"seg{idx_orig + 1}") == result["name"]:
+                            if (
+                                segments[idx_orig].get("name", f"seg{idx_orig + 1}")
+                                == result["name"]
+                            ):
                                 orig_idx = idx_orig
                                 break
 
@@ -1679,8 +2209,11 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
         successful = [p for p in clip_paths if p is not None]
         if not successful:
             return {
-                "ok": False, "title": title, "error": "所有段落均失败",
-                "segments": len(segments), "segment_results": segment_results,
+                "ok": False,
+                "title": title,
+                "error": "所有段落均失败",
+                "segments": len(segments),
+                "segment_results": segment_results,
                 "tmpdir": str(tmpdir),
             }
 
@@ -1688,23 +2221,39 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
             eprint(f"\n⚠️  {len(successful)}/{len(segments)} 段成功，部分段落被跳过")
 
         # ── 后处理 ──
+        _progress(
+            "postprocess", 0.7, f"开始后处理 ({len(successful)}/{len(segments)} 段成功)"
+        )
         post = _post_process(
-            clip_paths, output_path, fade, no_compress,
-            compress_cfg, effective_bgm, effective_subs,
-            narration=sb_narration, sfx=sb_sfx, logo=sb_logo,
+            clip_paths,
+            output_path,
+            fade,
+            no_compress,
+            compress_cfg,
+            effective_bgm,
+            effective_subs,
+            narration=sb_narration,
+            sfx=sb_sfx,
+            logo=sb_logo,
             auto_subtitle_model=auto_subtitle_model,
             auto_subtitle_lang=auto_subtitle_lang,
+            quality=quality,
+            subtitle_style=effective_subtitle_style,
         )
 
         if not post["ok"]:
             return {
-                "ok": False, "title": title, "error": post["error"],
-                "segments": len(segments), "successful": len(successful),
+                "ok": False,
+                "title": title,
+                "error": post["error"],
+                "segments": len(segments),
+                "successful": len(successful),
                 "segment_results": segment_results,
                 "tmpdir": str(tmpdir),
             }
 
         # 最终结果
+        _progress("done", 1.0, f"工作流完成: {output_path}")
         eprint(f"\n{'=' * 50}")
         eprint(f"🎉 工作流 v2 完成!")
         eprint(f"   输出: {output_path}")
@@ -1730,7 +2279,9 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
 
     except Exception as e:
         return {
-            "ok": False, "title": title, "error": str(e),
+            "ok": False,
+            "title": title,
+            "error": str(e),
             "segment_results": segment_results,
             "tmpdir": str(tmpdir),
         }
@@ -1747,6 +2298,7 @@ def run_workflow(storyboard_path, no_compress=False, timeout=1200,
 
 
 # ── 异步模式：仅提交任务 ────────────────────────────────────────────────────
+
 
 def run_async_submit(storyboard_path):
     """
@@ -1790,12 +2342,20 @@ def run_async_submit(storyboard_path):
 
         if name in existing_clips:
             eprint(f"   ⏭️  [{name}] 已存在，跳过")
-            task_details.append({"name": name, "status": "cached", "clip": existing_clips[name]})
+            task_details.append(
+                {"name": name, "status": "cached", "clip": existing_clips[name]}
+            )
             continue
 
         if seg.get("chain_from_previous", False):
             eprint(f"   ⚠️  [{name}] chain_from_previous 在异步模式下不支持，跳过")
-            task_details.append({"name": name, "status": "skipped", "error": "chain_from_previous 不支持异步"})
+            task_details.append(
+                {
+                    "name": name,
+                    "status": "skipped",
+                    "error": "chain_from_previous 不支持异步",
+                }
+            )
             continue
 
         result = create_video_task(
@@ -1815,7 +2375,9 @@ def run_async_submit(storyboard_path):
             task_id = result["id"]
             task_ids.append(task_id)
             eprint(f"   ✅ [{name}] 已提交: {task_id}")
-            task_details.append({"name": name, "status": "submitted", "task_id": task_id})
+            task_details.append(
+                {"name": name, "status": "submitted", "task_id": task_id}
+            )
         else:
             err = result.get("error", json.dumps(result, ensure_ascii=False)[:200])
             eprint(f"   ❌ [{name}] 提交失败: {err}")
@@ -1835,7 +2397,9 @@ def run_async_submit(storyboard_path):
 
     eprint(f"\n📋 已提交 {len(task_ids)} 个任务")
     eprint(f"📁 状态目录: {tmpdir}")
-    eprint(f"   恢复命令: python workflow.py run --resume {tmpdir} -s {storyboard_path}")
+    eprint(
+        f"   恢复命令: python workflow.py run --resume {tmpdir} -s {storyboard_path}"
+    )
 
     return {
         "ok": True,
@@ -1848,6 +2412,7 @@ def run_async_submit(storyboard_path):
 
 
 # ── CLI ─────────────────────────────────────────────────────────────────────
+
 
 def cmd_run(args):
     # Helper: parse JSON from file or inline string
@@ -1907,10 +2472,14 @@ def cmd_run(args):
         narration=narration,
         sfx=sfx,
         logo=logo,
-        auto_subtitle_model=args.auto_subtitle if hasattr(args, 'auto_subtitle') and args.auto_subtitle else None,
-        auto_subtitle_lang=getattr(args, 'auto_subtitle_lang', 'zh') or 'zh',
+        auto_subtitle_model=args.auto_subtitle
+        if hasattr(args, "auto_subtitle") and args.auto_subtitle
+        else None,
+        auto_subtitle_lang=getattr(args, "auto_subtitle_lang", "zh") or "zh",
         img2vid=args.img2vid,
         image_size=args.image_size,
+        quality=getattr(args, "quality", None),
+        subtitle_style=_parse_json_arg(getattr(args, "subtitle_style", None)),
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result.get("ok") else 1)
@@ -1919,14 +2488,23 @@ def cmd_run(args):
 def cmd_extract_frame(args):
     input_path = Path(args.input)
     if not input_path.exists():
-        print(json.dumps({"ok": False, "error": f"文件不存在: {args.input}"}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"ok": False, "error": f"文件不存在: {args.input}"}, ensure_ascii=False
+            )
+        )
         sys.exit(1)
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     if extract_last_frame(input_path, output_path):
-        print(json.dumps({"ok": True, "input": str(input_path), "output": str(output_path)}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"ok": True, "input": str(input_path), "output": str(output_path)},
+                ensure_ascii=False,
+            )
+        )
     else:
         print(json.dumps({"ok": False, "error": "提取尾帧失败"}, ensure_ascii=False))
         sys.exit(1)
@@ -1964,35 +2542,83 @@ def main():
 
     # run subcommand
     run_parser = subparsers.add_parser("run", help="运行分镜工作流")
-    run_parser.add_argument("-s", "--storyboard", required=True, help="分镜 JSON 文件路径")
+    run_parser.add_argument(
+        "-s", "--storyboard", required=True, help="分镜 JSON 文件路径"
+    )
     run_parser.add_argument("--no-compress", action="store_true", help="跳过压缩")
-    run_parser.add_argument("-t", "--timeout", type=int, default=1200, help="每段超时秒数 (默认 1200)")
-    run_parser.add_argument("--bgm", choices=BGM_STYLES, default="none",
-                            help="背景音乐风格: none/ambient/energetic/cinematic/chill/piano (默认 none)")
-    run_parser.add_argument("--subtitles", metavar="FILE_OR_JSON",
-                            help="字幕 JSON 文件路径或内联 JSON 数组")
-    run_parser.add_argument("--narration", metavar="FILE_OR_JSON",
-                            help="旁白配置 JSON 文件或内联 JSON (含 segments 数组)")
-    run_parser.add_argument("--sfx", metavar="FILE_OR_JSON",
-                            help="音效配置 JSON 文件或内联 JSON (含 file/start 字段)")
-    run_parser.add_argument("--logo", metavar="PATH_OR_JSON",
-                            help="LOGO 图片路径或 JSON 配置 {path,position,scale}")
-    run_parser.add_argument("--auto-subtitle", metavar="MODEL_SIZE",
-                            help="自动用 Whisper 生成字幕 (tiny/base/small/medium/large, 默认 base)")
-    run_parser.add_argument("--auto-subtitle-lang", default="zh",
-                            help="自动字幕语言代码 (默认: zh)")
+    run_parser.add_argument(
+        "-t", "--timeout", type=int, default=1200, help="每段超时秒数 (默认 1200)"
+    )
+    run_parser.add_argument(
+        "--bgm",
+        choices=BGM_STYLES,
+        default="none",
+        help="背景音乐风格: none/ambient/energetic/cinematic/chill/piano (默认 none)",
+    )
+    run_parser.add_argument(
+        "--subtitles", metavar="FILE_OR_JSON", help="字幕 JSON 文件路径或内联 JSON 数组"
+    )
+    run_parser.add_argument(
+        "--narration",
+        metavar="FILE_OR_JSON",
+        help="旁白配置 JSON 文件或内联 JSON (含 segments 数组)",
+    )
+    run_parser.add_argument(
+        "--sfx",
+        metavar="FILE_OR_JSON",
+        help="音效配置 JSON 文件或内联 JSON (含 file/start 字段)",
+    )
+    run_parser.add_argument(
+        "--logo",
+        metavar="PATH_OR_JSON",
+        help="LOGO 图片路径或 JSON 配置 {path,position,scale}",
+    )
+    run_parser.add_argument(
+        "--auto-subtitle",
+        metavar="MODEL_SIZE",
+        help="自动用 Whisper 生成字幕 (tiny/base/small/medium/large, 默认 base)",
+    )
+    run_parser.add_argument(
+        "--auto-subtitle-lang", default="zh", help="自动字幕语言代码 (默认: zh)"
+    )
     # v2 新增参数
-    run_parser.add_argument("--async", dest="async_submit", action="store_true",
-                            help="异步模式：仅提交所有生成任务，打印 task_id 后退出")
-    run_parser.add_argument("--resume", metavar="TMPDIR",
-                            help="断点续跑：指定之前的临时目录路径，复用已生成的段")
-    run_parser.add_argument("-w", "--workers", type=int, default=4,
-                            help="并行生成线程数 (默认 4)")
+    run_parser.add_argument(
+        "--async",
+        dest="async_submit",
+        action="store_true",
+        help="异步模式：仅提交所有生成任务，打印 task_id 后退出",
+    )
+    run_parser.add_argument(
+        "--resume",
+        metavar="TMPDIR",
+        help="断点续跑：指定之前的临时目录路径，复用已生成的段",
+    )
+    run_parser.add_argument(
+        "-w", "--workers", type=int, default=4, help="并行生成线程数 (默认 4)"
+    )
     # img2vid 模式参数
-    run_parser.add_argument("--img2vid", action="store_true",
-                            help="启用图生视频模式：先生成分镜图，再用分镜图生成视频")
-    run_parser.add_argument("--image-size", default=DEFAULT_IMAGE_SIZE,
-                            help=f"分镜图尺寸 WIDTHxHEIGHT (默认 {DEFAULT_IMAGE_SIZE})")
+    run_parser.add_argument(
+        "--img2vid",
+        action="store_true",
+        help="启用图生视频模式：先生成分镜图，再用分镜图生成视频",
+    )
+    run_parser.add_argument(
+        "--image-size",
+        default=DEFAULT_IMAGE_SIZE,
+        help=f"分镜图尺寸 WIDTHxHEIGHT (默认 {DEFAULT_IMAGE_SIZE})",
+    )
+    run_parser.add_argument(
+        "--quality",
+        choices=list(QUALITY_PRESETS.keys()),
+        default=None,
+        help="压缩质量档位: high(crf=18)/medium(crf=23)/low(crf=28)，覆盖 compress.crf",
+    )
+    run_parser.add_argument(
+        "--subtitle-style",
+        metavar="JSON",
+        default=None,
+        help='字幕样式 JSON，如 \'{"fontsize":48,"fontcolor":"yellow","y_position":"h*0.9-text_h"}\'',
+    )
 
     # extract-frame subcommand
     ef_parser = subparsers.add_parser("extract-frame", help="提取视频尾帧")

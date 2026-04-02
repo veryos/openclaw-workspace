@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@elvatis_com/openclaw-memory-core": "^0.1.1"
+  }
+}

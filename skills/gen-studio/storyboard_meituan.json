@@ -1,0 +1,68 @@
+{
+  "title": "美团×雪山飞狐",
+  "output": "meituan_xueshan_v2.mp4",
+  "fade": 0.5,
+  "bgm": "cinematic",
+  "compress": {"crf": 26, "scale": "1280x720"},
+  "subtitles": [
+    {"start": 0.5, "end": 2.5, "text": "你可曾在雪山……救过一只狐狸？"},
+    {"start": 9.0, "end": 13.0, "text": "我是那只被你抛弃的酱板鸭！"},
+    {"start": 25.0, "end": 29.0, "text": "美团外卖，万物送达"},
+    {"start": 38.0, "end": 42.0, "text": "美团外卖，送啥都快 🟡"}
+  ],
+  "segments": [
+    {
+      "name": "clip1_hook",
+      "prompt": "Slow dolly forward through a blizzard on a snow-covered mountain path, an ancient swordsman in a dark blue fur-lined robe discovers a wounded white fox curled in the snow. He kneels down, gently wrapping the fox in his cloak, placing a bright yellow delivery bag with Meituan logo beside it. 35mm film grain, Shaw Brothers wuxia复古美学, low-key rim lighting from distant campfire, cool blue and warm amber contrast, desaturated color grading, cinematic 24fps, shallow depth of field rack focus from fox to swordsman's gentle expression",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true
+    },
+    {
+      "name": "clip2_arrival",
+      "prompt": "Slow tracking shot following a mysterious woman in flowing white robes as she walks through a bamboo grove toward a rustic mountain hut. She carries a yellow Meituan delivery bag. Half-shadow half-light 港式光影, dappled sunlight through bamboo leaves, film grain texture, medium close-up on her determined face, cinematic composition, warm amber and cool green palette",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true,
+      "chain_from_previous": true
+    },
+    {
+      "name": "clip3_confront",
+      "prompt": "Tense medium shot, the white-robed woman faces the swordsman in moonlit courtyard. Bamboo sways in wind. Rack focus between their eyes. Her expression shifts from gentle to menacing, eyes narrowing with vengeance. Low angle looking up at both, volumetric moonlight filtering through bamboo, dramatic chiaroscuro lighting, Shaw Brothers wuxia style, teal and orange color grading, anamorphic lens flare",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true,
+      "chain_from_previous": true
+    },
+    {
+      "name": "clip4_twist",
+      "prompt": "Whip pan reaction shot, the woman dramatically reveals her true identity — a giant anthropomorphic酱板鸭 wearing ancient Chinese armor, floating in mid-air. Meituan delivery bags swirl around her in a vortex. The swordsman stumbles backward in shock. Hyper-saturated warm yellow and red tones clash with the cool blue wuxia atmosphere. Exaggerated comic-book style colliding with Shaw Brothers cinematography, dramatic camera tilt Dutch angle, lens flare burst",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true,
+      "chain_from_previous": true
+    },
+    {
+      "name": "clip5_rider",
+      "prompt": "Crane shot descending, a modern Meituan delivery rider in bright yellow uniform rides an electric scooter crashing through a magical portal from a neon-lit modern city street into the ancient snowy wuxia mountain scene. Tire tracks in snow, ancient swordsman and duck warrior both stare in bewilderment. Modern meets ancient collision, vivid color contrast between neon city and snow mountain, handheld camera shake, dynamic wide shot, cinematic 24fps",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true,
+      "chain_from_previous": true
+    },
+    {
+      "name": "clip6_happy",
+      "prompt": "Warm wide shot slowly pulling back, the swordsman, white-robed woman, and Meituan rider sitting around a cozy fire inside a mountain cabin. Table covered with Meituan delivery boxes, roasted ducks, and festive food. Everyone laughing and raising cups in a toast. Firelight flickers warmly, snow visible through frosted window. Golden hour warm amber lighting, shallow depth of field, lens flare, heartwarming mood, cinematic color grading, 35mm film grain, Steadicam slow pull back to reveal the cozy scene",
+      "ratio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generate_audio": true,
+      "chain_from_previous": true
+    }
+  ]
+}

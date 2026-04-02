@@ -1,0 +1,300 @@
+{
+  "global_style": {
+    "header_bg": "#f5f5f5",
+    "header_color": "#333",
+    "border_color": "#ddd",
+    "row_even_bg": "#fafafa",
+    "row_odd_bg": "#ffffff",
+    "subtotal_bg": "#E8F4FD",
+    "font_size": "12px",
+    "cell_padding": "8px 12px"
+  },
+  "reports": {
+    "bd_consume": {
+      "name": "BD 消耗日报 (动态)",
+      "title": "{date} BD 消耗日报",
+      "database": "xyhy",
+      "sql_file": "bd_consume_dynamic.sql",
+      "group_columns": [
+        "业务部门"
+      ],
+      "leaf_column": "BD 名称",
+      "data_columns": [
+        "BD 名称",
+        "昨日消耗",
+        "前日消耗",
+        "日均环比",
+        "当月总消耗"
+      ],
+      "subtotal_config": null,
+      "supports_bd_filter": true,
+      "style": null,
+      "number_format": {
+        "昨日消耗": "{:.2f}",
+        "前日消耗": "{:.2f}",
+        "日均环比": "{:.2f}",
+        "当月总消耗": "{:.2f}"
+      },
+      "column_widths": {
+        "业务部门": 100,
+        "BD 名称": 120,
+        "昨日消耗": 120,
+        "前日消耗": 120,
+        "日均环比": 100,
+        "当月总消耗": 120
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    },
+    "daily_consume": {
+      "name": "部门消耗日报",
+      "title": "{date} 部门消耗日报",
+      "database": "xyhy",
+      "sql_file": "daily_consume.sql",
+      "group_columns": [
+        "业务部门",
+        "业务形态"
+      ],
+      "leaf_column": "类型",
+      "data_columns": [
+        "类型",
+        "昨日消耗汇总（万元）",
+        "前日消耗汇总（万元）",
+        "日均环比（%）",
+        "当月总消耗（万元）"
+      ],
+      "sort_order": {
+        "业务形态": [
+          "竞价",
+          "星广",
+          "自孵化"
+        ]
+      },
+      "subtotal_config": {
+        "group_by": "业务形态",
+        "label_column": "类型",
+        "label_template": "{value}小计",
+        "highlight_color": "#E8F4FD",
+        "font_weight": "bold"
+      },
+      "number_format": {
+        "昨日消耗汇总（万元）": "{:.2f}",
+        "前日消耗汇总（万元）": "{:.2f}",
+        "日均环比（%）": "{:.2f}",
+        "当月总消耗（万元）": "{:.2f}"
+      },
+      "column_widths": {
+        "业务部门": 100,
+        "业务形态": 100,
+        "类型": 100,
+        "昨日消耗汇总（万元）": 120,
+        "前日消耗汇总（万元）": 120,
+        "日均环比（%）": 100,
+        "当月总消耗（万元）": 120
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    },
+    "company_overview": {
+      "name": "公司消耗总览",
+      "title": "{date} 公司消耗总览",
+      "database": "xyhy",
+      "sql_file": "company_overview.sql",
+      "group_columns": [
+        "公司",
+        "业务形态"
+      ],
+      "leaf_column": "类型",
+      "data_columns": [
+        "类型",
+        "昨日消耗(万元)",
+        "前日消耗(万元)",
+        "日均环比(%)",
+        "当月累计(万元)"
+      ],
+      "subtotal_config": {
+        "group_by": "业务形态",
+        "label_column": "类型",
+        "label_template": "{value}小计",
+        "highlight_color": "#E8F4FD",
+        "font_weight": "bold"
+      },
+      "number_format": {
+        "昨日消耗(万元)": "{:.2f}",
+        "前日消耗(万元)": "{:.2f}",
+        "日均环比(%)": "{:.2f}",
+        "当月累计(万元)": "{:.2f}"
+      },
+      "column_widths": {
+        "公司": 80,
+        "业务形态": 100,
+        "类型": 100,
+        "昨日消耗(万元)": 120,
+        "前日消耗(万元)": 120,
+        "日均环比(%)": 100,
+        "当月累计(万元)": 120
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    },
+    "juliang_tt_customer_daily": {
+      "name": "巨量引擎渠道报表",
+      "title": "{date} 巨量引擎渠道报表",
+      "database": "chengdu",
+      "sql_file": "juliang_tt_customer_daily.sql",
+      "group_columns": [
+        "渠道",
+        "端口"
+      ],
+      "leaf_column": "客户名称",
+      "data_columns": [
+        "客户名称",
+        "客户昨日消耗",
+        "日环比",
+        "当月总消耗",
+        "有消耗日均同比"
+      ],
+      "subtotal_config": null,
+      "number_format": {
+        "客户昨日消耗": "{:.3f}",
+        "日环比": "{:.2f}",
+        "当月总消耗": "{:.3f}",
+        "有消耗日均同比": "{:.2f}"
+      },
+      "column_widths": {
+        "渠道": 90,
+        "端口": 110,
+        "客户名称": 220,
+        "客户昨日消耗": 130,
+        "日环比": 90,
+        "当月总消耗": 120,
+        "有消耗日均同比": 120
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    },
+    "juliang_qc_customer_daily": {
+      "name": "巨量千川渠道报表",
+      "title": "{date} 巨量千川渠道报表",
+      "database": "chengdu",
+      "sql_file": "juliang_qc_customer_daily.sql",
+      "group_columns": [
+        "渠道",
+        "端口"
+      ],
+      "leaf_column": "客户名称",
+      "data_columns": [
+        "客户名称",
+        "客户昨日消耗（总消耗，万元）",
+        "日环比（%）",
+        "当月总消耗（万元）",
+        "有消耗日均同比（%）"
+      ],
+      "subtotal_config": null,
+      "number_format": {
+        "客户昨日消耗（总消耗，万元）": "{:.3f}",
+        "日环比（%）": "{:.2f}",
+        "当月总消耗（万元）": "{:.3f}",
+        "有消耗日均同比（%）": "{:.2f}"
+      },
+      "column_widths": {
+        "渠道": 100,
+        "端口": 200,
+        "客户名称": 200,
+        "客户昨日消耗（总消耗，万元）": 150,
+        "日环比（%）": 100,
+        "当月总消耗（万元）": 150,
+        "有消耗日均同比（%）": 150
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    },
+    "juliang_tt_summary": {
+      "name": "巨量引擎合计目标",
+      "title": "{date} 巨量引擎合计目标",
+      "database": "chengdu",
+      "sql_file": "juliang_tt_summary.sql",
+      "group_columns": [],
+      "leaf_column": null,
+      "data_columns": [
+        "月目标任务（万元）",
+        "端口当月合计（万元）",
+        "任务进度（%）",
+        "日均剩余（万元）",
+        "日均GAP（万元）",
+        "端口当日合计（万元）",
+        "当日端口环比（%）",
+        "有消耗日均同比（%）"
+      ],
+      "subtotal_config": null,
+      "number_format": {
+        "月目标任务（万元）": "{:.0f}",
+        "端口当月合计（万元）": "{:.3f}",
+        "任务进度（%）": "{:.2f}",
+        "日均剩余（万元）": "{:.3f}",
+        "日均GAP（万元）": "{:.3f}",
+        "端口当日合计（万元）": "{:.3f}",
+        "当日端口环比（%）": "{:.2f}",
+        "有消耗日均同比（%）": "{:.2f}"
+      },
+      "column_widths": {
+        "月目标任务（万元）": 120,
+        "端口当月合计（万元）": 150,
+        "任务进度（%）": 100,
+        "日均剩余（万元）": 120,
+        "日均GAP（万元）": 120,
+        "端口当日合计（万元）": 150,
+        "当日端口环比（%）": 120,
+        "有消耗日均同比（%）": 150
+      },
+      "recipients": {
+        "users": [
+          "段冬"
+        ],
+        "chats": [],
+        "robot": "report"
+      }
+    }
+  },
+  "database": {
+    "xyhy": {
+      "host": "115.190.240.168",
+      "port": 3306,
+      "user": "2111038224::pbi_select",
+      "password": "Luming@321",
+      "database": "xyhy"
+    },
+    "chengdu": {
+      "host": "115.190.240.168",
+      "port": 3306,
+      "user": "2111038224::pbi_select",
+      "password": "Luming@321",
+      "database": "chengdu"
+    }
+  }
+}

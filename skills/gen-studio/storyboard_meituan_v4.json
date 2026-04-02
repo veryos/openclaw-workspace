@@ -1,0 +1,161 @@
+{
+  "title": "美团×雪山飞狐",
+  "output": "meituan_v4.mp4",
+  "fade": 0.3,
+  "bgm": "cinematic",
+  "narration": [
+    {
+      "text": "雪山深处，侠客救下一只白狐",
+      "voice": "zh-CN-YunjianNeural",
+      "start": 0.5,
+      "end": 4.0
+    },
+    {
+      "text": "时光荏苒，恩情未忘",
+      "voice": "zh-CN-YunjianNeural",
+      "start": 5.2,
+      "end": 8.7
+    },
+    {
+      "text": "白狐化作人形，前来报恩",
+      "voice": "zh-CN-YunjianNeural",
+      "start": 9.9,
+      "end": 13.4
+    },
+    {
+      "text": "但这位姑娘……怎么闻起来有点香？",
+      "voice": "zh-CN-YunxiNeural",
+      "start": 14.6,
+      "end": 18.1
+    },
+    {
+      "text": "酱板鸭大侠驾到！",
+      "voice": "zh-CN-YunxiNeural",
+      "start": 19.3,
+      "end": 22.8
+    },
+    {
+      "text": "炉火正旺，美味已到",
+      "voice": "zh-CN-YunjianNeural",
+      "start": 24.0,
+      "end": 27.5
+    },
+    {
+      "text": "江湖不远，美味即达",
+      "voice": "zh-CN-YunjianNeural",
+      "start": 28.7,
+      "end": 32.2
+    }
+  ],
+  "sfx": [
+    {
+      "file": "assets/sfx/nature/wind.mp3",
+      "start": 0.0,
+      "volume": 0.3
+    },
+    {
+      "file": "assets/sfx/transition/glitch.mp3",
+      "start": 6.5,
+      "volume": 0.5
+    },
+    {
+      "file": "assets/sfx/impact/hit_hard.mp3",
+      "start": 9.0,
+      "volume": 0.6
+    },
+    {
+      "file": "assets/sfx/ui/notification.mp3",
+      "start": 13.0,
+      "volume": 0.5
+    },
+    {
+      "file": "assets/sfx/nature/fire_crackle.mp3",
+      "start": 15.5,
+      "volume": 0.3
+    },
+    {
+      "file": "assets/sfx/ui/click.mp3",
+      "start": 18.5,
+      "volume": 0.4
+    }
+  ],
+  "segments": [
+    {
+      "name": "clip1_hook",
+      "prompt": "A lone swordsman in flowing white robes carrying a wounded white fox through a blizzard, snow swirling around them, cinematic wide shot, dramatic golden rim light, Shaw Brothers wuxia style. Slow tracking shot. No text, no readable characters.",
+      "image_prompt": "Shaw Brothers wuxia film still. A noble swordsman in pristine white robes cradles a small injured white fox against his chest. They walk through a vast snow-covered mountain pass. Blizzard wind sweeps snow horizontally. Dramatic golden-hour rim lighting outlines their silhouette against misty peaks. Cool blue and white color palette with warm golden accents. Wide establishing shot, shallow depth of field. 1970s Hong Kong martial arts cinema grain.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip2_time_skip",
+      "prompt": "Cherry blossom petals falling, a traditional Chinese courtyard at dusk, warm lantern glow, time passing montage. Gentle push-in. No text, no readable characters.",
+      "image_prompt": "Transitional beauty shot. A classic Chinese courtyard garden at golden hour, cherry blossom trees in full bloom, petals drifting slowly. Paper lanterns glow warmly along a wooden corridor. A stone path leads into soft mist. Warm amber and pink tones. Medium wide shot, serene atmosphere. Shaw Brothers film grain and color grading.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip3_fox_appears",
+      "prompt": "A woman in elegant white hanfu emerges from glowing mist, long dark hair flowing, mysterious ethereal beauty, moonlight illumination. Slow reveal shot. No text, no readable characters.",
+      "image_prompt": "Shaw Brothers wuxia heroine reveal. A stunning woman in flowing layered white hanfu steps forward from silver mist. Her long black hair cascades over her shoulders. Soft moonlight creates a divine halo effect behind her. Her expression is tender and grateful. Cool moonlit blue palette with ethereal white glow. Medium close-up, shallow depth of field. Vintage 1970s Hong Kong cinema aesthetics.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip4_the_twist",
+      "prompt": "The woman holds out a golden-brown roasted duck on a plate, surprised swordsman stares in disbelief, warm firelight, comedic contrast. Medium shot. No text, no readable characters.",
+      "image_prompt": "Comedic reveal shot. The elegant woman in white hanfu proudly presents a whole glazed roasted duck on a ceramic plate. The swordsman in white robes leans back with wide shocked eyes and dropped jaw. Warm orange firelight illuminates the scene. The duck glistens with golden soy glaze. Contrast between the ethereal wuxia setting and the absurd food prop. Medium shot, both characters visible. Shaw Brothers style with humorous tone.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip5_duck_warrior",
+      "prompt": "An anthropomorphic duck warrior in ancient Chinese armor bursts through wooden doors, dynamic martial arts pose, smoke and debris. Fast action shot. No text, no readable characters.",
+      "image_prompt": "Shaw Brothers action entrance. A muscular anthropomorphic duck wearing ornate bronze Chinese warrior armor kicks open traditional double wooden doors. Splinters fly. He strikes a dramatic wuxia fighting pose with one fist forward. Smoke and golden dust swirl around him. Warm dramatic lighting from behind. Low angle hero shot, dynamic composition. Vintage martial arts film energy.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip6_feast",
+      "prompt": "Three figures sitting around a crackling indoor fire pit, steam rising from hot food pots, warm cozy tavern interior, lantern light. Slow orbit shot. No text, no readable characters.",
+      "image_prompt": "Warm group feast scene. The swordsman, the woman in white, and the duck warrior sit cross-legged around a stone fire pit in a traditional wooden tavern. Several clay pots steam on the fire. Lanterns cast warm orange light on wooden beams. The woman serves food with chopsticks, the duck warrior laughs, the swordsman smiles contentedly. Rich warm tones, intimate atmosphere. Wide group shot, Shaw Brothers interior cinematography.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    },
+    {
+      "name": "clip7_delivery",
+      "prompt": "A delivery rider in bright yellow jacket and helmet rides through ancient Chinese town streets carrying a yellow food delivery box, sunset glow. Tracking shot. No text, no readable characters.",
+      "image_prompt": "Brand-aware closing shot without text. A delivery rider in a vibrant bright yellow jacket and matching helmet rides a scooter down a narrow ancient Chinese stone-paved street. He carries a distinctive yellow insulated food delivery box on the back. Traditional architecture with curved tile roofs lines both sides. Golden sunset light bathes everything warmly. Motion blur on background, rider sharp. Eye-level tracking shot. Shaw Brothers film grain with modern vibrant yellow accent color.",
+      "use_first_frame": true,
+      "duration": 5,
+      "ratio": "16:9",
+      "resolution": "720p",
+      "generate_audio": true,
+      "image_size": "2688x1512"
+    }
+  ]
+}

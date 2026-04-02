@@ -1,0 +1,35 @@
+{
+  "title": "美团×雪山飞狐-全流程测试",
+  "output": "meituan_v3_full.mp4",
+  "fade": 0.5,
+  "bgm": "cinematic",
+  "compress": {"crf": 26, "scale": "1280x720"},
+  "narration": [
+    {"start": 0.5, "end": 4.0, "text": "你可曾在雪山之巅，救过一只小白狐？", "voice": "zh-CN-YunjianNeural"},
+    {"start": 8.5, "end": 12.5, "text": "你以为她是报恩？不！她是一只酱板鸭转世！", "voice": "zh-CN-YunxiNeural"},
+    {"start": 18.0, "end": 22.0, "text": "美团外卖，万物皆可送达，包括你的前世今生！", "voice": "zh-CN-YunxiNeural"}
+  ],
+  "sfx": [
+    {"file": "transition/whoosh_fast.mp3", "start": 7.8, "volume": 0.6},
+    {"file": "impact/slam.mp3", "start": 9.0, "volume": 0.5},
+    {"file": "ui/success.mp3", "start": 21.0, "volume": 0.4}
+  ],
+  "auto_subtitle": true,
+  "segments": [
+    {
+      "name": "clip1_rescue",
+      "prompt": "Slow dolly forward through a blizzard on a snow-covered mountain path, an ancient swordsman in dark blue fur-lined robe discovers a wounded white fox in snow, gently wrapping it in his cloak, placing a yellow delivery bag beside it. 35mm film grain, Shaw Brothers wuxia retro aesthetic, rim lighting, cool blue and warm amber contrast, cinematic 24fps, no text no readable characters",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    },
+    {
+      "name": "clip2_twist",
+      "prompt": "Whip pan, a mysterious woman dramatically reveals her true identity as a giant roasted duck warrior in ancient Chinese armor, floating mid-air, yellow delivery bags swirling in vortex around her. Swordsman stumbles back in shock. Hyper-saturated warm yellow clashes with cool blue wuxia atmosphere. Dutch angle, lens flare burst, dramatic chiaroscuro, no text no readable characters",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    },
+    {
+      "name": "clip3_happy",
+      "prompt": "Warm wide shot slowly pulling back, swordsman, duck warrior and a delivery rider in bright yellow uniform sitting around fire in cozy mountain cabin, table covered with yellow delivery boxes and delicious food, all laughing and toasting. Firelight, frosted window, golden amber lighting, film grain, Steadicam pull back, heartwarming mood, no text no readable characters",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    }
+  ]
+}

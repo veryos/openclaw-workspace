@@ -1,0 +1,31 @@
+{
+  "title": "去哪儿旅行广告",
+  "output": "qunar_ad_15s.mp4",
+  "fade": 0.5,
+  "compress": {"crf": 28, "scale": "720x1280"},
+  "segments": [
+    {
+      "name": "clip1_hook",
+      "prompt": "Extreme close-up on a tired young office worker's face slumped over a desk at night, computer screen casting blue glow, empty coffee cup nearby, overhead fluorescent lighting, melancholic mood, shallow depth of field. Quick whip pan transition to a stunning aerial drone shot of a crystal clear turquoise coastline with white sand beaches and distant mountains, golden hour warm sunlight, epic wide shot, breathtaking scenery. No text, no logos.",
+      "ratio": "9:16",
+      "duration": 5,
+      "resolution": "720p"
+    },
+    {
+      "name": "clip2_experience",
+      "prompt": "FPV drone shot soaring over a snow-capped mountain peak at sunrise, golden light spilling across the peaks. Smooth tracking shot following a young couple walking hand in hand through a charming European-style old town street with warm street lamps and cobblestone paths, laughing together. Slow motion a family splashing in a resort pool with palm trees in background, joyful expressions. Warm vacation tones, cinematic 24fps, natural lighting. No text, no logos, no readable characters.",
+      "ratio": "9:16",
+      "duration": 6,
+      "resolution": "720p",
+      "chain_from_previous": true
+    },
+    {
+      "name": "clip3_cta",
+      "prompt": "Slow dolly out revealing a young traveler standing on a mountaintop overlooking a sea of clouds at sunrise, arms spread wide in triumph, golden backlight silhouette, epic grand atmosphere. Camera slowly pulls back to wide shot showing the vast landscape. Warm amber and cool blue contrast, cinematic 35mm film grain, dreamy vacation mood. No text, no logos, no readable characters.",
+      "ratio": "9:16",
+      "duration": 5,
+      "resolution": "720p",
+      "chain_from_previous": true
+    }
+  ]
+}

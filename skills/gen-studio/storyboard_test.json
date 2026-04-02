@@ -1,0 +1,29 @@
+{
+  "title": "美团×雪山飞狐-测试",
+  "output": "meituan_test.mp4",
+  "fade": 0.5,
+  "bgm": "cinematic",
+  "compress": {"crf": 26, "scale": "1280x720"},
+  "subtitles": [
+    {"start": 0.5, "end": 3.0, "text": "你可曾在雪山……救过一只狐狸？"},
+    {"start": 12.0, "end": 15.0, "text": "不，我是那只被你抛弃的酱板鸭！"},
+    {"start": 20.0, "end": 23.0, "text": "美团外卖，万物送达 🟡"}
+  ],
+  "segments": [
+    {
+      "name": "clip1_rescue",
+      "prompt": "Slow dolly forward through a blizzard, an ancient swordsman in dark blue fur-lined robe discovers a wounded white fox in snow, gently wrapping it in his cloak, placing a yellow Meituan delivery bag beside it. 35mm film grain, Shaw Brothers wuxia复古美学, rim lighting, cool blue and warm amber contrast, cinematic 24fps",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    },
+    {
+      "name": "clip2_twist",
+      "prompt": "Whip pan, a mysterious woman reveals her true identity as a giant酱板鸭 in ancient armor, floating mid-air, Meituan bags swirling in vortex. Swordsman stumbles back in shock. Hyper-saturated warm yellow clashes with cool blue wuxia atmosphere. Dutch angle, lens flare burst, dramatic chiaroscuro",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    },
+    {
+      "name": "clip3_happy",
+      "prompt": "Warm wide shot slowly pulling back, swordsman, duck warrior and a Meituan rider in yellow uniform sitting around fire in cozy mountain cabin, table covered with Meituan delivery boxes and food, all laughing and toasting. Firelight, frosted window, golden amber lighting, film grain, Steadicam pull back, heartwarming mood",
+      "ratio": "16:9", "duration": 8, "resolution": "720p", "generate_audio": true
+    }
+  ]
+}
